@@ -27,3 +27,9 @@ describe('saving', () => {
     const n = await import('../src/core/legacy.js?b'); expect(n.loadRun()).toBeNull(); expect(n.loadLegacy().past).toEqual([]); const { s } = play(77, 'sense'); const l = n.settle(n.loadLegacy(), s); expect(l.runs).toBe(1); expect(n.settle(l, s)).toBe(l); expect(n.importCode(n.exportCode(l)).renown).toBe(l.renown); expect(n.importCode('nonsense')).toBeNull()
   })
 })
+describe('found by the critic', () => {
+  it('lets Ghent surrender when its captain is dead', () => { const s = newRun({ seed: 12 }); E.startTurn(s); s.people.ackerman.alive = 0; s.ghent.strength = 5; s.phase = 'act'; s.actions = 0; E.endTurn(s); expect(s.council.map(c => c.id)).toContain('tournai2') })
+  it('never lets the dead speak or rule', () => { for (let i = 1; i < 120; i++) { const { s } = play(i * 53, 'random'); if (s.over.why === 'end') expect(s.people[s.ruler].alive).toBe(1) } })
+  it('resumes from the outcome of a fatal scene', () => { const s = newRun({ seed: 8 }); E.startTurn(s); s.doom = 1; s.pendingEnd = 1; const t = copy(s); E.afterScene(t); expect(['succession', 'over']).toContain(t.phase) })
+  it('rewards only one market talk a turn', () => { const s = newRun({ seed: 21 }); E.startTurn(s); E.marketTalk(s, 'merchant'); const b = copy(s.res); E.marketTalk(s, 'friar'); E.marketTalk(s, 'weaver'); expect(copy(s.res)).toEqual(b) })
+})

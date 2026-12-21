@@ -1,9 +1,14 @@
 <!doctype html><meta name=viewport content="width=device-width"><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id=c></canvas>
+<!-- Look at one place without the game: lab.html?p=map | chamber&who=john&mood=angry | bruges&v=x,z,yaw,pitch  (add &gl for WebGL2) -->
 <script type=module>
-import {Stage} from './src/world/stage.js'
-const q=new URLSearchParams(location.search), s=await Stage.create(document.getElementById('c')); window.stage=s
-if(q.get('p')=='chamber'){const {createChamber}=await import('./src/world/chamber.js'); const c=s.add('x',await createChamber()); c.init(s.r); await s.show('x',{name:q.get('who')||'margaret',mood:q.get('mood')||'calm'})}
-else if(q.get('p')=='map'){const {createMap}=await import('./src/world/map.js'); const c=s.add('x',await createMap()); c.init?.(s.r); window.map=c; c.focus(q.get('at')||'bruges',+(q.get('d')||26),true); if(q.get('season')){c.season(q.get('season'));c.snapSeason()} c.trouble('ghent',true); c.army('gh','rebel','ghent'); c.army('you','you','lille'); await s.show('x')}
-else {const {createBruges}=await import('./src/world/bruges.js'); const c=s.add('x',await createBruges(s)); c.init?.(s.r); window.bruges=c; c.bind(document.getElementById('c')); await s.show('x',{trade:+(q.get('trade')||.8)}); if(q.get('v')){const [x,z,y,p]=q.get('v').split(',').map(Number);Object.assign(c.me,{x,z,yaw:y,pitch:p||0})}}
-console.log('>',s.backend); const f0=s.frames; const iv=setInterval(()=>{if(s.frames>f0+(+q.get('n')||3)){clearInterval(iv);window.__ready=true}},100)
+import { Stage } from './src/engine/stage.js'
+import { buildPlace, PLACES } from './src/content/index.js'
+const q = new URLSearchParams(location.search), id = q.get('p') || 'bruges', s = await Stage.create(document.getElementById('c')); window.stage = s
+let p, arg; if (id === 'chamber') { p = await (await import('./src/world/chamber.js')).createChamber(s.r); arg = { id: q.get('who') || 'margaret', mood: q.get('mood') || 'calm' } }
+else if (id === 'map') { p = await (await import('./src/world/map.js')).createMap(); window.map = p }
+else { p = await buildPlace(id, { canvas: () => s.canvas, renderer: s.r }); arg = { trade: +(q.get('trade') || .8) } }
+s.add(id, p); if (q.has('empty')) p.enter = () => p.frame(); else if (arg?.id) await p.prepare(arg); await s.warm(p); await s.show(id, arg)
+if (id === 'map') { p.focus(q.get('at') || 'bruges', +(q.get('d') || 26), true); if (q.get('season')) { p.season(q.get('season')); p.snapSeason() } }
+if (q.get('v')) { const [x, z, y, t] = q.get('v').split(',').map(Number); Object.assign(p.me, { x, z, yaw: y, pitch: t || 0 }) }
+const f0 = s.frames, iv = setInterval(() => { if (s.frames > f0 + (+q.get('n') || 3)) { clearInterval(iv); window.__ready = true } }, 100)
 </script>

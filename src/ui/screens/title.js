@@ -1,0 +1,34 @@
+// The title, a new dynasty, your house and the settings.
+import * as E from '../../rules/index.js'
+import * as L from '../../rules/saves.js'
+import { MOTTOS, OMENS, TRAITS } from '../../content/lists.js'
+import { FACTS } from '../../content/index.js'
+import ENDS from '../../content/endings.js'
+import { quality, keep } from '../../engine/device.js'
+import { text as problems } from '../../engine/report.js'
+import { icon } from '../icons.js'
+import { audio } from '../audio.js'
+import { el, esc, btn } from '../dom.js'
+export default {
+  title() { this.screen = 'title'; this.sel = null; audio.place('map'); this.saved = L.loadRun() || (this.s && !this.s.over ? this.s : null); const l = this.legacy, s = this.saved
+    el.innerHTML = `<section class="title"><h1>Heirs to Everything</h1><p>Burgundy, 1384. Take a duchy, a stubborn city and a difficult family, and hand it all to someone who may not deserve it.</p><div class="menu">
+      ${s ? btn('resume', `Continue <small>${esc(s.people[s.ruler].name)}, ${s.year}</small>`, 'big go') : ''}${btn('fresh', `New dynasty ${l.foe ? `<small>${esc(l.foe.house)} is waiting</small>` : ''}`, s ? 'big' : 'big go')}
+      <div class="row">${btn('house', 'Your house')}${btn('settings', 'Settings')}</div>${this.newer ? btn('update', 'A new version is ready <small>Update now</small>') : ''}</div>${L.canSave ? '' : '<p style="font-size:16px;margin:14px 0 0">This browser does not let the game save here. You can play, but closing the page ends the run.</p>'}</section>` },
+  settings() { const g = (n, v, o) => `<div class="set"><b>${n}</b><div class="seg">${o.map(([k, t]) => `<button data-a="${v}:${k}" aria-pressed="${(v === 'setSound' ? (audio.on ? 'on' : 'off') : quality) === k}">${t}</button>`).join('')}</div></div>`
+    this.page(`<h2>Settings</h2>${g('Sound', 'setSound', [['on', 'On'], ['off', 'Off']])}${g('Picture', 'setQuality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']])}<p style="color:var(--soft);margin-top:10px">Changing the picture reloads the game. Your run is kept.</p>
+      <h3>Keep your house safe</h3><p>Copy this code and store it somewhere. Paste it here to restore your house on another device.</p><textarea id="code" aria-label="House code" spellcheck="false">${esc(L.exportCode(this.legacy))}</textarea><div class="row" style="margin-top:8px">${btn('copyCode', 'Copy')}${btn('restore', 'Restore')}</div><p id="codemsg" role="status" style="margin-top:8px"></p>
+      <h3>Something wrong?</h3><p>Copy a short report about this device and the last errors, and send it to the makers. It contains nothing about you.</p><div class="row" style="margin-top:8px;max-width:360px">${btn('copyReport', 'Copy the report')}</div><p id="repmsg" role="status" style="margin-top:8px"></p><textarea id="rep" class="hid" readonly aria-label="Report">${esc(problems())}</textarea>
+      <h3>How this was made</h3><p>Relief: Mapzen terrain tiles. Coast and rivers: Natural Earth. Borders checked against <a href="https://github.com/Seshat-Global-History-Databank/cliopatria" target="_blank" rel="noopener" style="color:var(--leaf)">Cliopatria</a> (CC BY 4.0). Textures and props: Poly Haven. People: MakeHuman. A Wolter Studios game.</p>`) },
+  setSound(v) { audio.toggle(v === 'on'); this.settings() },
+  setQuality(v) { if (v === quality) return; keep.set('heirs.quality', v); this.update() },
+  async copyReport() { const t = document.querySelector('#rep'), m = document.querySelector('#repmsg'); try { await navigator.clipboard.writeText(t.value); m.textContent = 'Copied.' } catch { t.classList.remove('hid'); t.select(); m.textContent = 'Select the text and copy it by hand.' } },
+  async copyCode() { const t = document.querySelector('#code'), m = document.querySelector('#codemsg'); try { await navigator.clipboard.writeText(t.value); m.textContent = 'Copied.' } catch { t.select(); m.textContent = 'Select the text and copy it by hand.' } },
+  restore() { const l = L.importCode(document.querySelector('#code').value), m = document.querySelector('#codemsg'); if (!l) { m.textContent = 'That code is not complete. Paste the whole text.'; return } this.legacy = l; L.saveLegacy(l); m.textContent = `Restored: ${l.runs} dynasties, ${l.renown} renown.` },
+  house() { const l = this.legacy, lv = L.level(l); this.page(`<h2>Your house</h2><p class="lead">${l.runs ? `${l.runs} ${l.runs === 1 ? 'dynasty' : 'dynasties'}, ${l.wins} ${l.wins === 1 ? 'victory' : 'victories'}, ${l.renown} renown.` : 'Nothing yet. Every dynasty you play adds something here, even the ones that end badly.'}</p>${l.foe ? `<div class="flag hot" style="margin-bottom:14px">${icon('rival')}<span>The house of ${esc(l.foe.house)} remembers you. It will be back.</span></div>` : ''}
+      <h3>Mottos</h3><div class="acts">${Object.entries(MOTTOS).map(([k, m]) => `<div class="act" style="${lv < m.need ? 'opacity:.55' : ''}"><b>${m.n}</b><span>${m.d}${lv < m.need ? ` Needs ${m.need * m.need * 22} renown.` : ''}</span></div>`).join('')}</div>
+      ${l.past.length ? `<h3>Those who came before</h3>${l.past.map(p => `<div class="set"><span>1384–${p.to}, last ruler ${esc(p.last)}</span><b>${p.win ? 'Victory' : ENDS[p.why][0]}, ${p.total}</b></div>`).join('')}` : ''}<h3>What you have learned</h3><div class="row" style="max-width:360px">${btn('book', `The history book <small>${l.facts.length} of ${Object.keys(FACTS).length}</small>`)}</div>`) },
+  fresh() { const lv = L.level(this.legacy), l = this.legacy; this.page(`<h2>A new dynasty</h2><p class="lead">You are Philip, Duke of Burgundy. Your wife has just inherited Flanders, and its greatest city wants neither of you.</p>${l.foe ? `<div class="flag hot" style="margin-bottom:16px">${icon('rival')}<span>The house of ${esc(l.foe.house)} has a new head, and an old grudge.</span></div>` : ''}<p style="margin-bottom:6px"><b>To win:</b> by 1420, hold Burgundy, Flanders and Brabant in one hand.</p><p style="color:var(--soft);margin-bottom:16px">Dying is not losing. Running out of heirs, lands or authority is.${this.saved ? ' Starting now ends the run you have open.' : ''}</p><h3>Choose a motto</h3><div class="acts">${Object.entries(MOTTOS).map(([k, m]) => btn('begin:' + k, `<b>${m.n}</b><span>${m.d}${lv < m.need ? ` Needs ${m.need * m.need * 22} renown.` : ''}</span>`, 'act', lv < m.need ? 'disabled' : '')).join('')}</div>`) },
+  begin(motto) { this.s = E.newRun({ seed: Math.floor(Math.random() * 4294967296), legacy: this.legacy, motto }); E.startTurn(this.s); this.save(); this.sync(true); this.map.focus('bruges', 15); const s = this.s, T = TRAITS[s.people.philip.trait]
+    return this.toMap(() => this.say([`In this story you are ${T.n.toLowerCase()}: ${T.d}.`, ...(s.omen !== 'none' ? [`${OMENS[s.omen].n}. ${OMENS[s.omen].d}`] : [])], 6000)) },
+  resume() { this.s = this.saved; E.afterScene(this.s); this.save(); this.sync(true); return this.toMap() }
+}

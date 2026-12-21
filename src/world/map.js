@@ -3,17 +3,15 @@ import * as THREE from 'three/webgpu'
 import { MapControls } from 'three/addons/controls/MapControls.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { texture, uv, vec2, vec3, vec4, float, color, mix, smoothstep, uniform, normalMap, mx_noise_float, mx_fractal_noise_float, positionWorld, positionLocal, time, sin, cos, normalWorld, instanceIndex, hash, attribute, cameraPosition, normalize, dot, pow } from 'three/tsl'
-import { track, A } from './assets.js'
-import { Q } from './stage.js'
-import { TOWNS, ARMS } from './geo.js'
+import { bag, breathe } from '../engine/assets.js'
+import { Q } from '../engine/device.js'
+import { TOWNS, ARMS } from '../content/towns.js'
 
 const U = .1            // one world unit is 10 km
 const EX = .00085 * 1.9 // metres to units, relief exaggerated so hills read from above
 export async function createMap() {
-  const meta = await track(fetch(A + 'map/meta.json').then(r => r.json()))
-  const tl = new THREE.TextureLoader(), load = (n, srgb) => track(tl.loadAsync(A + 'map/' + n)).then(t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 12; return t })
-  const himg = track((async () => { const b = await (await fetch(A + 'map/height.png')).blob(); return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }) })())
-  const [cT, nT, mT, bmp] = await Promise.all([load('color.webp', true), load('normal.webp'), load('mask.webp'), himg])
+  const use = bag(), tex = (n, srgb) => use.tex('map/' + n, { srgb, repeat: false, max: 4096, aniso: 12 })
+  const [meta, cT, nT, mT, bmp, mbmp] = await Promise.all([use.json('map/meta.json'), tex('color', true), tex('normal'), tex('mask'), ...['map/height.png', 'map/mask.webp'].map(async n => createImageBitmap(await use.blob(n), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }))])
   const cv = new OffscreenCanvas(meta.gw, meta.gh), cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0); const px = cx.getImageData(0, 0, meta.gw, meta.gh).data
   const W = meta.kmw * U, H = meta.kmh * U
   const metres = (i, j) => { i = Math.min(meta.gw - 1, Math.max(0, i)); j = Math.min(meta.gh - 1, Math.max(0, j)); const k = (j * meta.gw + i) * 4; return (px[k] * 256 + px[k + 1]) / 65535 * meta.hrange + meta.hmin }
@@ -27,7 +25,7 @@ export async function createMap() {
 
   // land
   const nx = Math.round(420 * (Q.grid || 1)), ny = Math.round(nx * H / W), g = new THREE.PlaneGeometry(W, H, nx, ny); g.rotateX(-Math.PI / 2)
-  { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, heightAt(p.getX(i), p.getZ(i))); g.computeVertexNormals() }
+  { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { p.setY(i, heightAt(p.getX(i), p.getZ(i))); if (i % 4000 === 0) await breathe() } await breathe(); g.computeVertexNormals(); await breathe() }
   const m = new THREE.MeshStandardNodeMaterial({ roughness: .95 }); const mask = texture(mT), forest = mask.r, water = mask.g
   { const d = mx_noise_float(positionWorld.xz.mul(9)).mul(.5).add(mx_noise_float(positionWorld.xz.mul(31)).mul(.35)); const fine = mx_noise_float(positionWorld.xz.mul(74)), furrow = sin(positionWorld.x.mul(mx_noise_float(positionWorld.xz.mul(1.7)).mul(30).add(120)).add(positionWorld.z.mul(90))).mul(.5).add(.5)
     let c = texture(cT).rgb; c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, .78).mul(vec3(1.0, .99, 1.04)); c = c.mul(float(1.25).add(d.mul(.34)).add(fine.mul(.16)).add(furrow.sub(.5).mul(.14).mul(forest.oneMinus())))
@@ -85,9 +83,9 @@ export async function createMap() {
   build()
   // woods: real trees near the camera's favourite lands
   { const cone = mergeGeometries([paint(new THREE.IcosahedronGeometry(.036, 0).scale(1, 1.2, 1).translate(0, .04, 0), '#7f9458')]); const tmat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1 }); const h = hash(instanceIndex); tmat.colorNode = mix(mix(attribute('color').mul(h.mul(.55).add(.62)), vec3(.42, .2, .05).mul(h.mul(.8).add(.6)), gold.mul(.8)), vec3(.75, .79, .84), snow.mul(.62).mul(smoothstep(.0, .8, normalWorld.y)))
-    const mc = new OffscreenCanvas(mT.image.width, mT.image.height), mcx = mc.getContext('2d', { willReadFrequently: true }); mcx.drawImage(mT.image, 0, 0); const md = mcx.getImageData(0, 0, mc.width, mc.height).data
+    const mc = new OffscreenCanvas(mbmp.width, mbmp.height), mcx = mc.getContext('2d', { willReadFrequently: true }); mcx.drawImage(mbmp, 0, 0); mbmp.close(); const md = mcx.getImageData(0, 0, mc.width, mc.height).data
     const N = Math.round(30000 * (Q.grid || 1)), o = new THREE.InstancedMesh(cone, tmat, N), R = rnd(77); o.count = 0; let tries = 0
-    while (o.count < N && tries++ < N * 9) { const x = (R() - .5) * W, z = (R() - .5) * H, i = Math.floor((x / W + .5) * mc.width), j = Math.floor((z / H + .5) * mc.height), k = (j * mc.width + i) * 4; if (md[k] / 255 < .45 + R() * .5 || md[k + 1] > 60) continue; const s = .75 + R() * .7; put(o, x, heightAt(x, z) - .01, z, R() * 6, s, s * (.8 + R() * .5), s) } o.receiveShadow = true; o.frustumCulled = false; scene.add(o) }
+    while (o.count < N && tries++ < N * 9) { if (tries % 6000 === 0) await breathe(); const x = (R() - .5) * W, z = (R() - .5) * H, i = Math.floor((x / W + .5) * mc.width), j = Math.floor((z / H + .5) * mc.height), k = (j * mc.width + i) * 4; if (md[k] / 255 < .45 + R() * .5 || md[k + 1] > 60) continue; const s = .75 + R() * .7; put(o, x, heightAt(x, z) - .01, z, R() * 6, s, s * (.8 + R() * .5), s) } o.receiveShadow = true; o.frustumCulled = false; scene.add(o) }
 
   // banners over seats, waving
   const flags = new Map(), flagGeo = new THREE.PlaneGeometry(.34, .24, 12, 1); flagGeo.translate(.17, 0, 0)

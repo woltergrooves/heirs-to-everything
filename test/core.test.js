@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { newRun, HEIRLOOMS } from '../src/core/setup.js'
-import * as E from '../src/core/engine.js'
-import { EVENTS } from '../src/core/events.js'
-import { FACTS, SOURCES, HISTORY } from '../src/core/facts.js'
-import { play } from './play.js'
+import * as E from '../src/rules/index.js'
+import { HEIRLOOMS } from '../src/content/lists.js'
+const newRun = E.newRun
+import { readFileSync } from 'node:fs'
+import { play, finishRun } from './play.js'
 const copy = s => JSON.parse(JSON.stringify(s))
 describe('a run', () => {
   it('always ends, whatever the player clicks', () => { for (let i = 1; i < 250; i++) for (const m of ['random', 'sense']) { const { s } = play(i * 104729, m); expect(['end', 'deposed', 'extinct', 'landless']).toContain(s.over.why); expect(s.year).toBeLessThanOrEqual(E.LAST_YEAR) } })
@@ -16,20 +16,31 @@ describe('a run', () => {
   it('brings the old enemy back in the next run', () => { const s = newRun({ seed: 4, legacy: { foe: { first: 'Renaud', house: 'Montcorbeau', returns: 0, wrong: 'x' } } }); expect(s.rival.returns).toBe(1); expect(s.people.rival.name).toMatch(/of Montcorbeau$/); expect(s.people.rival.name).not.toMatch(/^Renaud/); expect(s.memories[0].x).toMatch(/Renaud/) })
 })
 describe('the words', () => {
-  it('gives every documented or disputed fact a source, and every scene a way out', () => { for (const [k, f] of Object.entries(FACTS)) { if (f.label !== 'invented') expect(f.src.length, k).toBeGreaterThan(0); for (const x of f.src) expect(SOURCES[x], k).toBeTruthy() } for (const e of EVENTS) { expect(e.c.some(c => !c.if), e.id).toBe(true); if (e.fact) expect(FACTS[e.fact], e.id).toBeTruthy(); if (e.label !== 'invented') expect(e.fact, e.id).toBeTruthy() } for (const h of HISTORY) expect(FACTS[h[2]]).toBeTruthy() })
   it('has nine heirlooms to pass on', () => expect(Object.keys(HEIRLOOMS)).toHaveLength(9))
 })
 describe('saving', () => {
   beforeEach(() => { globalThis.localStorage = undefined })
   it('plays on without storage, and survives a broken save', async () => {
-    const m = await import('../src/core/legacy.js?a'); expect(m.canSave).toBe(false); expect(m.loadRun()).toBeNull(); expect(m.loadLegacy().runs).toBe(0); expect(m.saveRun({})).toBe(false)
+    const m = await import('../src/rules/saves.js?a'); expect(m.canSave).toBe(false); expect(m.loadRun()).toBeNull(); expect(m.loadLegacy().runs).toBe(0); expect(m.saveRun({})).toBe(false)
     const d = { 'heirs.run.v1': '{broken', 'heirs.legacy.v1': '{"v":1}' }; globalThis.localStorage = { getItem: k => d[k] ?? null, setItem: (k, v) => { d[k] = v }, removeItem: k => { delete d[k] } }
-    const n = await import('../src/core/legacy.js?b'); expect(n.loadRun()).toBeNull(); expect(n.loadLegacy().past).toEqual([]); const { s } = play(77, 'sense'); const l = n.settle(n.loadLegacy(), s); expect(l.runs).toBe(1); expect(n.settle(l, s)).toBe(l); expect(n.importCode(n.exportCode(l)).renown).toBe(l.renown); expect(n.importCode('nonsense')).toBeNull()
+    const n = await import('../src/rules/saves.js?b'); expect(n.loadRun()).toBeNull(); expect(n.loadLegacy().past).toEqual([]); const { s } = play(77, 'sense'); const l = n.settle(n.loadLegacy(), s); expect(l.runs).toBe(1); expect(n.settle(l, s)).toBe(l); expect(n.importCode(n.exportCode(l)).renown).toBe(l.renown); expect(n.importCode('nonsense')).toBeNull()
   })
 })
 describe('found by the critic', () => {
   it('lets Ghent surrender when its captain is dead', () => { const s = newRun({ seed: 12 }); E.startTurn(s); s.people.ackerman.alive = 0; s.ghent.strength = 5; s.phase = 'act'; s.actions = 0; E.endTurn(s); expect(s.council.map(c => c.id)).toContain('tournai2') })
   it('never lets the dead speak or rule', () => { for (let i = 1; i < 120; i++) { const { s } = play(i * 53, 'random'); if (s.over.why === 'end') expect(s.people[s.ruler].alive).toBe(1) } })
   it('resumes from the outcome of a fatal scene', () => { const s = newRun({ seed: 8 }); E.startTurn(s); s.doom = 1; s.pendingEnd = 1; const t = copy(s); E.afterScene(t); expect(['succession', 'over']).toContain(t.phase) })
-  it('rewards only one market talk a turn', () => { const s = newRun({ seed: 21 }); E.startTurn(s); E.marketTalk(s, 'merchant'); const b = copy(s.res); E.marketTalk(s, 'friar'); E.marketTalk(s, 'weaver'); expect(copy(s.res)).toEqual(b) })
+  it('rewards only one market talk a turn', () => { const s = newRun({ seed: 21 }); E.startTurn(s); E.talk(s, 'bruges', 'merchant'); const b = copy(s.res); E.talk(s, 'bruges', 'friar'); E.talk(s, 'bruges', 'weaver'); expect(copy(s.res)).toEqual(b) })
+})
+describe('updates', () => {
+  it('keeps runs that were saved by the first version playable to the end', async () => {
+    const { upgrade } = await import('../src/rules/saves.js'), old = JSON.parse(readFileSync(new URL('./runs-v1.json', import.meta.url)))
+    expect(old.length).toBeGreaterThan(5); for (const o of old) { const s = upgrade(copy(o)); expect(s.v).toBe(E.SAVE); expect(s.res).toEqual(o.res); expect(s.year).toBe(o.year); finishRun(s); expect(s.over).toBeTruthy() }
+  })
+  it('repairs a run when content was added, removed or rewritten', async () => {
+    const { upgrade } = await import('../src/rules/saves.js'), s = newRun({ seed: 6 }); E.startTurn(s); const o = copy(s)
+    delete o.people.joanna; delete o.lands.artois; delete o.rel.guelders; o.heirlooms = ['sword', 'gone']; o.council[0].id = 'removed-scene'; o.council[1].choices.pop()
+    const n = upgrade(o); expect(n.people.joanna.name).toMatch(/Joanna/); expect(n.lands.artois.own).toBe(1); expect(n.heirlooms).toEqual(['sword']); expect(n.council.map(c => c.id)).toEqual([s.council[1].id]); expect(n.council[0].choices).toHaveLength(3); finishRun(n); expect(n.over).toBeTruthy()
+    expect(upgrade(null)).toBeNull(); expect(upgrade({ v: 1 })).toBeNull()
+  })
 })

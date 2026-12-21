@@ -7,13 +7,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c0508">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%233d0b13'/%3E%3Cpath fill='%23e2ae4a' d='M4 7l4 3 4-6 4 6 4-3-2 10H6z'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="assets/still/map.webp" fetchpriority="high">
+<!-- the first thing on screen, before any other file has arrived -->
+<style>html,body{margin:0;height:100%;background:#1a0508;color:#f6ecdb}#card{position:fixed;inset:0;background:#1a0508 center/cover no-repeat}#first{position:fixed;left:26px;bottom:calc(30px + env(safe-area-inset-bottom,0px));font:600 clamp(40px,11vw,84px)/.9 Georgia,serif}</style>
 <link rel="stylesheet" href="/src/ui/style.css">
 </head>
 <body>
 <canvas id="c" aria-label="The world of the game"></canvas>
+<div id="card" class="backdrop" style="background-image:url(assets/still/map.webp)"></div>
 <div id="labels" aria-hidden="false"></div>
-<div id="ui"></div>
-<div id="veil"><div class="load"><h1>Heirs to Everything</h1><div class="bar"><i id="bar"></i></div><p id="loadtext">Unrolling the map</p></div></div>
+<div id="ui"><p id="first">Heirs to Everything</p></div>
 <noscript>This game needs JavaScript.</noscript>
 <script type="module" src="/src/main.js"></script>
 </body>

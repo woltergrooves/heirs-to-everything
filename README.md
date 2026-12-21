@@ -1,12 +1,49 @@
 # Heirs to Everything
 
-A dynasty roguelite by Wolter Studios. First playable: Philip the Bold, 1384 to 1420.
+A dynasty roguelite by Wolter Studios: Burgundy, 1384 to 1420. Live at https://heirs-to-everything.vercel.app
 
-- `npm install`, `npm run dev` to play locally, `npm test` for the rules, `npm run build` for the site in `dist/`.
-- `src/core` holds the rules and the words (no screen code), `src/world` the 3D places, `src/ui` the screens.
-- `tools/` rebuilds the models and the map: `fetch_assets.py`, `terrain.py`, `people.py`, `crowd.py`, then `pack.py`. Not needed to run the game.
-- `tools/auto.mjs` plays whole dynasties through the real screens. `?gl` forces WebGL2, `?quality=low|medium|high` sets the picture.
-- Every historical claim lives in `src/core/facts.js` with a label and a source. A test refuses facts without one.
+`npm install`, then `npm run dev` (http://localhost:5199). A push to `main` runs the tests, builds, and goes live. If a test fails, the old version stays online.
+
+## Adding things
+
+Every file in `src/content` is picked up by itself. Nothing has to be registered.
+
+| You want | Do | Then change |
+|---|---|---|
+| a scene at the council | `npm run new scene wool-strike` | `src/content/scenes/85-wool-strike.js` |
+| a person | `npm run new person isabella` | `src/content/people/isabella.js` |
+| a place to walk through | `npm run new place dijon` | `src/content/places/dijon/` (`place.js` words, `scene.js` 3D) |
+| a fact | add a line in `src/content/facts/` | needs a source from `sources.js` |
+| an action on the map | add a line in `src/content/actions/` | `n`, `d`, `cost`, `on`, `h`, `do` |
+| a screen | a new file in `src/ui/screens/` | its methods are the names used in `btn('name:argument')` |
+| an heirloom, motto, character | `src/content/lists.js` | its effect is in `src/rules/` |
+
+`npm test` explains mistakes in plain words, for example: *scene "wool-strike": choice 1: land "flandres" does not exist*.
+
+## Where things live
+
+- `src/content`: words, people, facts, places. Start here.
+- `src/rules`: what the game does with them. Plain functions on one state object, no screen code.
+- `src/kits`: building blocks for places: `build.js` (walls, roofs, windows), `folk.js` (townspeople), `walk.js` (walking and crowds), `human.js` (faces up close).
+- `src/world`: the map and the candle-lit room.
+- `src/engine`: loading, drawing, changing place, updates. Rarely needs a change.
+- `src/ui`: the screens.
+
+## Rules that keep it smooth
+
+- Load pictures and models only through a `bag()` from `engine/assets.js`, and empty it in `dispose()`. That gives retries, progress, caching and memory use for free.
+- Go to a place only through `director.go()`. It shows a picture and a bar, prepares everything behind it, and offers a way out if something fails.
+- In long building work, `await breathe()` between steps.
+- Changed the shape of a run (the state object)? Raise `SAVE` in `rules/setup.js` and add a step in `rules/saves.js`. New lands, people and numbers are filled in by themselves.
+- All text in the game is English. Every historical claim is a fact with a label and a source.
+
+## Checks
+
+- `npm test`: rules, balance, old saves, all content.
+- `npm run build && npm run preview`, then `npm run trouble` (breaks downloads, graphics and screens on purpose) and `npm run smooth` (waiting times and memory at iPad size). `node tools/auto.mjs 3` plays whole dynasties.
+- `lab.html?p=bruges` shows one place without the game. `npm run still bruges` makes its loading picture.
+- `?gl` forces WebGL2, `?quality=low|medium|high` sets the picture.
+- `tools/*.py` rebuild the models and the map; not needed to run the game.
 
 Not built yet: the court in Dijon on foot, the wedding prologue of 1369, a second starting ruler.
 

@@ -35,7 +35,7 @@ export async function createMap() {
     c = mix(c, c.mul(vec3(1.32, .92, .5)), gold.mul(forest.mul(.85).add(.25))); c = mix(c, c.mul(vec3(.92, 1.16, .86)), spring)
     const s = smoothstep(.16, -.12, mask.b.add(d.mul(.34)).add(fine.mul(.12)).sub(snow.mul(.60))).mul(smoothstep(.5, .1, water)).mul(float(1).sub(forest.mul(.5))).mul(furrow.mul(.25).add(.72)); c = mix(c, mix(c, vec3(.24, .20, .15), .5), snow.mul(.8)); c = mix(c, vec3(.60, .65, .74), s)
     m.colorNode = c; m.normalNode = normalMap(texture(nT), float(1.35)); m.roughnessNode = mix(float(.95), float(.35), water.mul(smoothstep(.4, .9, water))) }
-  const land = new THREE.Mesh(g, m); land.receiveShadow = true; land.castShadow = true; scene.add(land)
+  const land = new THREE.Mesh(g, m); land.receiveShadow = true; scene.add(land)
 
   // sea: slow swell, glitter, foam along the coast
   { const sg = new THREE.PlaneGeometry(W * 3, H * 3, 1, 1); sg.rotateX(-Math.PI / 2)
@@ -87,7 +87,7 @@ export async function createMap() {
   { const cone = mergeGeometries([paint(new THREE.IcosahedronGeometry(.036, 0).scale(1, 1.2, 1).translate(0, .04, 0), '#7f9458')]); const tmat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1 }); const h = hash(instanceIndex); tmat.colorNode = mix(mix(attribute('color').mul(h.mul(.55).add(.62)), vec3(.42, .2, .05).mul(h.mul(.8).add(.6)), gold.mul(.8)), vec3(.75, .79, .84), snow.mul(.62).mul(smoothstep(.0, .8, normalWorld.y)))
     const mc = new OffscreenCanvas(mT.image.width, mT.image.height), mcx = mc.getContext('2d', { willReadFrequently: true }); mcx.drawImage(mT.image, 0, 0); const md = mcx.getImageData(0, 0, mc.width, mc.height).data
     const N = Math.round(30000 * (Q.grid || 1)), o = new THREE.InstancedMesh(cone, tmat, N), R = rnd(77); o.count = 0; let tries = 0
-    while (o.count < N && tries++ < N * 9) { const x = (R() - .5) * W, z = (R() - .5) * H, i = Math.floor((x / W + .5) * mc.width), j = Math.floor((z / H + .5) * mc.height), k = (j * mc.width + i) * 4; if (md[k] / 255 < .45 + R() * .5 || md[k + 1] > 60) continue; const s = .75 + R() * .7; put(o, x, heightAt(x, z) - .01, z, R() * 6, s, s * (.8 + R() * .5), s) } o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; scene.add(o) }
+    while (o.count < N && tries++ < N * 9) { const x = (R() - .5) * W, z = (R() - .5) * H, i = Math.floor((x / W + .5) * mc.width), j = Math.floor((z / H + .5) * mc.height), k = (j * mc.width + i) * 4; if (md[k] / 255 < .45 + R() * .5 || md[k + 1] > 60) continue; const s = .75 + R() * .7; put(o, x, heightAt(x, z) - .01, z, R() * 6, s, s * (.8 + R() * .5), s) } o.receiveShadow = true; o.frustumCulled = false; scene.add(o) }
 
   // banners over seats, waving
   const flags = new Map(), flagGeo = new THREE.PlaneGeometry(.34, .24, 12, 1); flagGeo.translate(.17, 0, 0)

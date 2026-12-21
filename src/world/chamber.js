@@ -46,7 +46,7 @@ export async function createChamber() {
   const cast = {}; let who = null, w = 1, h = 1, envDone = false
   const api = {
     scene, camera, look: { bloom: .35, threshold: .85, radius: .7, vignette: .55, sat: 1.05 }, cast,
-    frame() { const portrait = w / h < 1; const y = who ? who.eyeY : .69; camera.fov = portrait ? 27 : 22; const d = portrait ? 1.62 : 1.5; camera.position.set(portrait ? 0 : .1, y + .02, d); api.aim = new THREE.Vector3(portrait ? 0 : (w / h > 1.2 ? .13 : 0), y - (portrait ? .17 : .07), 0) },
+    frame() { const portrait = w / h < 1; const y = who ? who.eyeY : .69; camera.fov = portrait ? 27 : 22; const d = portrait ? 1.62 : 1.5; const side = w >= 640 && w / h > 1.15 ? -.215 * 2 * d * Math.tan(camera.fov * Math.PI / 360) * w / h : 0; camera.position.set(side * .92, y + .02, d); camera.userData.ox = 0; api.aim = new THREE.Vector3(side, y - (portrait ? .17 : .07), 0) },
     resize(a, b) { w = a; h = b; api.frame() },
     init(renderer) { const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(env, .02).texture; scene.environmentIntensity = .42 },
     async enter({ name = 'margaret', mood = 'calm', as } = {}) { const def = { ...CAST[name], ...(alt[as] || {}) }; if (alt[as]) name = as; if (!cast[name]) { cast[name] = await person(def); let y = 0; cast[name].eyes.forEach(e => y += e.position.y / cast[name].eyes.length); cast[name].eyeY = y; scene.add(cast[name].root) } for (const k in cast) cast[k].root.visible = k === name; who = cast[name]; who.mood(mood); api.frame(); api.who = who },

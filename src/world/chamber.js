@@ -42,13 +42,14 @@ export async function createChamber() {
   const back = new THREE.PointLight('#ff9a48', 2.2, 5, 2); back.position.set(-1.3, .95, -1.5); scene.add(back)
   const back2 = new THREE.PointLight('#ff9a48', 1.8, 5, 2); back2.position.set(1.4, 1, -1.75); scene.add(back2)
   scene.add(new THREE.HemisphereLight('#6b7690', '#2a180c', .35))
+  const alt = { anthony: { gown: '#3a1218', gownSheen: '#a05058', wool: '#2a2a30', mantle: '#1c2a20', mantleSheen: '#6a9a78' }, girl: { gown: '#1d3a34', gownSheen: '#5a9a88', mantle: '#3a1a2c', mantleSheen: '#a8587c' }, grandson: { gown: '#17171c', wool: '#101014', mantle: '#2a1a3a', mantleSheen: '#7a5aa8' } }
   const cast = {}; let who = null, w = 1, h = 1, envDone = false
   const api = {
     scene, camera, look: { bloom: .35, threshold: .85, radius: .7, vignette: .55, sat: 1.05 }, cast,
     frame() { const portrait = w / h < 1; const y = who ? who.eyeY : .69; camera.fov = portrait ? 27 : 22; const d = portrait ? 1.62 : 1.5; camera.position.set(portrait ? 0 : .1, y + .02, d); api.aim = new THREE.Vector3(portrait ? 0 : (w / h > 1.2 ? .13 : 0), y - (portrait ? .17 : .07), 0) },
     resize(a, b) { w = a; h = b; api.frame() },
     init(renderer) { const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(env, .02).texture; scene.environmentIntensity = .42 },
-    async enter({ name = 'margaret', mood = 'calm' } = {}) { if (!cast[name]) { cast[name] = await person(CAST[name]); let y = 0; cast[name].eyes.forEach(e => y += e.position.y / cast[name].eyes.length); cast[name].eyeY = y; scene.add(cast[name].root) } for (const k in cast) cast[k].root.visible = k === name; who = cast[name]; who.mood(mood); api.frame(); api.who = who },
+    async enter({ name = 'margaret', mood = 'calm', as } = {}) { const def = { ...CAST[name], ...(alt[as] || {}) }; if (alt[as]) name = as; if (!cast[name]) { cast[name] = await person(def); let y = 0; cast[name].eyes.forEach(e => y += e.position.y / cast[name].eyes.length); cast[name].eyeY = y; scene.add(cast[name].root) } for (const k in cast) cast[k].root.visible = k === name; who = cast[name]; who.mood(mood); api.frame(); api.who = who },
     update(dt, t) { const f = 1 + Math.sin(t * 9.1) * .03 + Math.sin(t * 23.7) * .025 + Math.sin(t * 5.3) * .03; key.intensity = 5.2 * f; back.intensity = 2.2 * (2 - f); who?.update(dt); camera.position.x += (Math.sin(t * .21) * .012 - (camera.userData.ox || 0)); camera.userData.ox = Math.sin(t * .21) * .012; camera.lookAt(api.aim); for (const m of flames) m.quaternion.copy(camera.quaternion) }
   }
   return api

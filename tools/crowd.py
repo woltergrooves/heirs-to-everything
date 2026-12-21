@@ -29,7 +29,7 @@ class Folk:
         bpy.ops.wm.read_factory_settings(use_empty=True); s.name=name; b=mh.shape(sex,age,fat,.5,mods); B=mh.m(b); s.floor=B[[i for g,v,_ in mh.BASE_F if g=='body' for i in v]][:,1].min(); B[:,1]-=s.floor; s.B=B; s.b=b; s.skin=skin; s.parts=[]
         s.J={n:(mh.m(joint(b,RIG[n]['head']))-[0,s.floor,0],mh.m(joint(b,RIG[n]['tail']))-[0,s.floor,0]) for n in ORDER if n not in SKIP}
         F=[(v,t) for g,v,t in mh.BASE_F if g=='body']; s.F=F; o=mesh('n',B,[v for v,_ in F]); n=np.empty(len(B)*3); o.data.vertices.foreach_get('normal',n); n=n.reshape(-1,3); s.N=np.stack([n[:,0],n[:,2],-n[:,1]],1); s.bvh=BVHTree.FromPolygons([Vector(p) for p in Y(B)],[v for v,_ in F]); bpy.data.objects.remove(o)
-        s.dom=W.argmax(1); s.height=B[[i for v,_ in F for i in v]][:,1].max()
+        s.dom=W.argmax(1); arm={I(n) for n in ORDER if any(k in n for k in('arm_','hand_'))}; BF=[v for v,_ in F if not any(W[i].argmax() in arm for i in v)]; s.core=BVHTree.FromPolygons([Vector(p) for p in Y(B)],BF); s.height=B[[i for v,_ in F for i in v]][:,1].max()
     def region(s,names,mat_,off=0,ratio=.3,cond=None,smooth_=0):
         ids={I(n) for n in names}; fs=[(v,t) for v,t in s.F if sum(s.dom[i] in ids for i in v)>=2 and (cond is None or cond(s.B[v].mean(0)))]
         u=sorted({i for v,_ in fs for i in v}); q={k:i for i,k in enumerate(u)}; V=(s.B+s.N*off)[u]; F=[[q[i] for i in v] for v,_ in fs]
@@ -62,7 +62,7 @@ class Folk:
         for i in range(n):
             u=i/(n-1); y=y0+(y1-y0)*u
             for j in range(m):
-                a=2*math.pi*j/m; d=Vector((math.sin(a),-math.cos(a),0)); c=s.J['pelvis'][0]; o=Vector((c[0],-c[2],y0-.02*0))+d*.6; h=s.bvh.ray_cast(o,-d,.62) if y0<s.J['spine_03'][0][1] else (None,)
+                a=2*math.pi*j/m; d=Vector((math.sin(a),-math.cos(a),0)); c=s.J['pelvis'][0]; o=Vector((c[0],-c[2],y0-.02*0))+d*.6; h=s.core.ray_cast(o,-d,.62) if y0<s.J['spine_03'][0][1] else (None,)
                 r0=(.6-h[3]) if h[0] else .15; r=max(r0,.11)+.012+flare*u**.9+ss(.1,1,u)*amp*(math.sin(a*folds+ph[0])+.5*math.sin(a*(folds*2-1)+ph[1])); V[i,j]=(c[0]+math.sin(a)*r,y,c[2]+math.cos(a)*r*.92)
         w=np.zeros((n*m,len(ORDER)),np.float32)
         for i in range(n):
@@ -87,7 +87,7 @@ class Folk:
             s.shell(f,15,26,mat_,wrap=False)
         def g(u,a):
             sd=abs(math.sin(a)); r=.075+.125*ss(0,.8,u)*(.5+.5*sd); return (math.sin(a)*r*(1+.32*sd*u),top-.235-(.03+cape*.62)*u-.05*ss(.4,1,u)*sd,c[2]-.03+math.cos(a)*r*.75)
-        s.shell(g,8,30,mat_,gap=.02)
+        s.shell(g,8,30,mat_,gap=.036)
     def veil(s,mat_='white',drop=.33):
         top,c,hx,hz=s.head_frame(); yh=top-.05
         def f(u,a):
@@ -131,9 +131,9 @@ class Folk:
         q=glob.glob(f'{mh.R}/mh/skins/{s.skin}/*.png')[0]; Image.open(q).convert('RGB').resize((1024,1024),Image.LANCZOS).save(f'{OUT}/folk_{s.name}_skin.webp',quality=80)
         print(s.name,sum(len(p.vertices)-2 for l in by.values() for p in l[0].data.polygons),'tris',round(os.path.getsize(p)/1e6,2),'MB')
 def merchant(): s=Folk('merchant','male',48,.66,{'nose/nose-hump-incr':.3}); s.base(legs=None); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.13,.10,'cloth1',11,.022); s.hat('chaperon'); s.save()
-def craft(): s=Folk('craft','male',33,.45,{'head/head-square':.3},'young_caucasian_male'); s.base(); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.56,.055,'cloth1',9,.012,9,34); s.shell(lambda u,t:((t-.5)*.30*(1+.2*u),y+.02-u*.42,s.J['pelvis'][0][2]+.135+.045*u-abs(t-.5)*.09),7,7,'white',wrap=False,gap=.03,bone='pelvis'); s.hood(up_=False); s.hat('coif'); s.save()
+def craft(): s=Folk('craft','male',33,.45,{'head/head-square':.3},'young_caucasian_male'); s.base(); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.56,.055,'cloth1',9,.012,9,34); s.shell(lambda u,t:((t-.5)*.30*(1+.2*u),y+.02-u*.42,s.J['pelvis'][0][2]+.135+.045*u-abs(t-.5)*.09),7,7,'white',wrap=False,gap=.055,bone='pelvis'); s.hood(up_=False); s.hat('coif'); s.save()
 def porter(): s=Folk('porter','male',27,.5,{'nose/nose-scale-horiz-incr':.4},'young_caucasian_male2'); s.base(); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.62,.05,'cloth1',8,.012,9,34); s.hood(); s.save()
-def woman(): s=Folk('woman','female',36,.62,None,'middleage_caucasian_female'); s.base(legs=None); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.06,.17,'cloth1',12,.024); s.shell(lambda u,t:((t-.5)*.32*(1+.3*u),y+.02-u*.62,s.J['pelvis'][0][2]+.15+.10*u-abs(t-.5)*.1),8,8,'white',wrap=False,gap=.03,bone='pelvis'); s.veil(); s.save()
+def woman(): s=Folk('woman','female',36,.62,None,'middleage_caucasian_female'); s.base(legs=None); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.06,.17,'cloth1',12,.024); s.shell(lambda u,t:((t-.5)*.32*(1+.3*u),y+.02-u*.62,s.J['pelvis'][0][2]+.15+.10*u-abs(t-.5)*.1),8,8,'white',wrap=False,gap=.055,bone='pelvis'); s.veil(); s.save()
 def maid(): s=Folk('maid','female',22,.45,None,'young_caucasian_female'); s.base(legs=None,sleeve='cloth2'); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.05,.15,'cloth1',10,.022); s.hood('cloth2',cape=.16); s.save()
 def friar(): s=Folk('friar','male',52,.6,None,'old_caucasian_male'); s.base(legs=None); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.07,.12,'cloth1',10,.026); s.hood('cloth1',cape=.22); s.rod((.05,y-.03,s.J['pelvis'][0][2]+.17),(.07,y-.5,s.J['pelvis'][0][2]+.2),.007,'white','pelvis'); s.save()
 def guard(): s=Folk('guard','male',34,.5,{'head/head-square':.4,'chin/chin-width-incr':.4}); s.base(sleeve='steel2'); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.64,.05,'cloth1',10,.01,8,34); s.hood('steel2',cape=.18); s.hat('kettle'); h=s.J['hand_r'][1]; s.rod((h[0]-.02,h[1]-.7,h[2]+.03),(h[0]-.02,h[1]+1.45,h[2]+.03),.014,'wood','hand_r'); s.rod((h[0]-.02,h[1]+1.45,h[2]+.03),(h[0]-.02,h[1]+1.68,h[2]+.03),.009,'steel','hand_r'); s.save()

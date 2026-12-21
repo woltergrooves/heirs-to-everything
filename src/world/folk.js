@@ -14,7 +14,7 @@ export const KINDS = {
 }
 const BONES = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r']
 const mats = new Map(); let lin
-const cloth = (c, o = {}) => { const k = c + (o.k || ''); if (mats.has(k)) return mats.get(k); const m = new THREE.MeshStandardNodeMaterial({ roughness: o.r ?? .92, metalness: o.m ?? 0, side: THREE.DoubleSide }); m.colorNode = color(c).mul(mx_noise_float(positionLocal.mul(9)).mul(.16).add(.98)).mul(o.b || 1.15); if (o.mail) m.normalNode = bumpMap(mx_noise_float(positionLocal.mul(260)), .01); else if (!o.m) m.normalNode = normalMap(texture(lin.normalMap, uv().mul(3)), float(.5)); mats.set(k, m); return m }
+const cloth = (c, o = {}) => { const k = c + (o.k || ''); if (mats.has(k)) return mats.get(k); const m = new THREE.MeshStandardNodeMaterial({ roughness: o.r ?? .92, metalness: o.m ?? 0, side: THREE.DoubleSide }); m.colorNode = color(c).mul(mx_noise_float(positionLocal.mul(9)).mul(.2).add(.9)).mul(o.b || .72); if (o.mail) m.normalNode = bumpMap(mx_noise_float(positionLocal.mul(260)), .01); else if (!o.m) m.normalNode = normalMap(texture(lin.normalMap, uv().mul(3)), float(.5)); mats.set(k, m); return m }
 export async function loadFolk() {
   lin = await pbr('rough_linen'); const lib = {}
   await Promise.all(Object.keys(KINDS).map(async k => { const [g, t] = await Promise.all([glb('folk_' + k), tex('folk_' + k + '_skin', { srgb: true, repeat: false, flipY: false })]); const skin = new THREE.MeshStandardNodeMaterial({ roughness: .62 }); skin.colorNode = texture(t).rgb.mul(vec3(1.02, .94, .88)); lib[k] = { g: g.scene, skin } }))

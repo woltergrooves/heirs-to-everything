@@ -13,7 +13,7 @@ export const quality = (() => {
   if (mac && (navigator.hardwareConcurrency || 4) <= 4) return 'low'
   return 'high'
 })()
-export const Q = { low: { dpr: 1, shadow: 1024, crowd: 14, grid: .55, bloom: false }, medium: { dpr: 1.6, shadow: 1536, crowd: 24, grid: .8, bloom: true }, high: { dpr: 2, shadow: 2048, crowd: 34, grid: 1, bloom: true } }[quality] || {}
+export const Q = { low: { dpr: 1, shadow: 1024, crowd: 18, grid: .55, bloom: false }, medium: { dpr: 1.6, shadow: 1536, crowd: 34, grid: .8, bloom: true }, high: { dpr: 2, shadow: 2048, crowd: 46, grid: 1, bloom: true } }[quality] || {}
 
 export class Stage {
   static async create(canvas) {

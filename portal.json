@@ -1,0 +1,19 @@
+{
+  "title": "Heirs to Everything",
+  "tagline": "Burgundy, 1384. Take a duchy, a stubborn city and a difficult family, and hand it all to someone who may not deserve it.",
+  "label": "History dynasty roguelite",
+  "kind": "game",
+  "tags": [
+    "sim"
+  ],
+  "status": "In development",
+  "url": "https://heirs-to-everything.vercel.app",
+  "color": "#7a1a26",
+  "cover": "cover.webp",
+  "updates": [
+    {
+      "date": "2026-12-21",
+      "text": "First playable: rule Burgundy from 1384 to 1420, talk by candlelight, walk the market of Bruges and pass it all on to your heir."
+    }
+  ]
+}

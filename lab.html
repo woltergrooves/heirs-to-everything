@@ -3,7 +3,7 @@
 import {Stage} from './src/world/stage.js'
 const q=new URLSearchParams(location.search), s=await Stage.create(document.getElementById('c')); window.stage=s
 if(q.get('p')=='chamber'){const {createChamber}=await import('./src/world/chamber.js'); const c=s.add('x',await createChamber()); c.init(s.r); await s.show('x',{name:q.get('who')||'margaret',mood:q.get('mood')||'calm'})}
-else if(q.get('p')=='map'){const {createMap}=await import('./src/world/map.js'); const c=s.add('x',await createMap()); c.init?.(s.r); window.map=c; await s.show('x')}
+else if(q.get('p')=='map'){const {createMap}=await import('./src/world/map.js'); const c=s.add('x',await createMap()); c.init?.(s.r); window.map=c; c.focus(q.get('at')||'bruges',+(q.get('d')||26),true); if(q.get('season')){c.season(q.get('season'));c.snapSeason()} c.trouble('ghent',true); c.army('gh','rebel','ghent'); c.army('you','you','lille'); await s.show('x')}
 else {const {createBruges}=await import('./src/world/bruges.js'); const c=s.add('x',await createBruges(s)); c.init?.(s.r); window.bruges=c; await s.show('x')}
 console.log('>',s.backend); const f0=s.frames; const iv=setInterval(()=>{if(s.frames>f0+(+q.get('n')||3)){clearInterval(iv);window.__ready=true}},100)
 </script>

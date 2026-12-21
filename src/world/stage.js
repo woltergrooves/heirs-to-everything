@@ -53,18 +53,18 @@ export class Stage {
     if (this.pipes.has(p)) return this.pipes.get(p)
     const rp = new THREE.RenderPipeline(this.r), sp = pass(p.scene, p.camera), c = sp.getTextureNode()
     let out = c
-    const lk = Object.assign({ bloom: .25, threshold: .9, radius: .5, vignette: .35, warm: [1, 1, 1], sat: 1, contrast: 1 }, p.look)
+    const lk = Object.assign({ bloom: .25, threshold: .9, radius: .5, vignette: .35, warm: [1, 1, 1], sat: 1, contrast: 1, gain: 1 }, p.look)
     if (Q.bloom && lk.bloom) out = c.add(bloom(c, lk.bloom, lk.radius, lk.threshold))
     const graded = Fn(() => {
       const col = out.rgb.toVar(), l = dot(col, vec3(.2126, .7152, .0722))
       col.assign(mix(vec3(l), col, lk.sat).mul(vec3(...lk.warm)))
       const d = length(screenUV.sub(.5).mul(vec3(1.05, 1.15, 0).xy)); col.mulAssign(float(1).sub(smoothstep(.35, .95, d).mul(lk.vignette)))
-      return vec4(col, 1)
+      return vec4(col.mul(lk.gain), 1)
     })()
-    const tm = renderOutput(graded)
+    const tm = renderOutput(graded, lk.tone === 'agx' ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping, THREE.SRGBColorSpace)
     // fine film grain hides banding in dark rooms
     const n = fract(sin(dot(screenUV.add(fract(time)), vec3(12.9898, 78.233, 0).xy)).mul(43758.5453)).sub(.5).mul(.018)
-    rp.outputColorTransform = false; rp.outputNode = vec4(tm.rgb.add(n), 1); this.pipes.set(p, rp); return rp
+    rp.outputColorTransform = false; rp.outputNode = vec4(tm.rgb.sub(.5).mul(lk.contrast).add(.5).add(n), 1); this.pipes.set(p, rp); return rp
   }
   tick() {
     this.clock.update(); const raw = this.clock.getDelta(), dt = Math.min(raw, .05)

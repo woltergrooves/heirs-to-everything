@@ -64,7 +64,7 @@ export async function createMap() {
   const church = mergeGeometries([paint(mBox(.075, .09, .17), '#b9ad97'), paint(roof(.09, .07, .18, .09), '#4a5560'), paint(mBox(.06, .2, .06).translate(0, 0, .1), '#bdb19b'), paint(new THREE.ConeGeometry(.045, .16, 8).translate(0, .28, .1), '#46525e')])
   const tower = mergeGeometries([paint(new THREE.CylinderGeometry(.022, .026, .1, 8).translate(0, .05, 0), '#a89c86'), paint(new THREE.ConeGeometry(.03, .045, 8).translate(0, .12, 0), '#5a4638')])
   const wall = paint(mBox(1, .055, .018), '#a89c86')
-  const tm = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: .9 }); { const s = smoothstep(.3, .8, normalWorld.y).mul(snow).mul(.85); const hv = hash(instanceIndex); tm.colorNode = mix(attribute('color').mul(mix(vec3(.75, .72, .7), vec3(1.25, 1.12, .95), hv)), vec3(.85, .88, .93), s) }
+  const tm = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: .9 }); { const s = smoothstep(.3, .8, normalWorld.y).mul(snow).mul(.85); const hv = hash(instanceIndex); tm.colorNode = mix(attribute('color').mul(mix(vec3(1.25, 1.2, 1.15), vec3(2.1, 1.9, 1.6), hv)), vec3(.85, .88, .93), s) }
   const inst = (g, n) => { const o = new THREE.InstancedMesh(g, tm, n); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.count = 0; scene.add(o); return o }
   const I = { house: inst(house, 2600), church: inst(church, 120), tower: inst(tower, 500), wall: inst(wall, 500) }
   const M = new THREE.Matrix4(), qt = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(), v = new THREE.Vector3()
@@ -84,7 +84,7 @@ export async function createMap() {
   }
   build()
   // woods: real trees near the camera's favourite lands
-  { const cone = mergeGeometries([paint(new THREE.IcosahedronGeometry(.036, 0).scale(1, 1.2, 1).translate(0, .04, 0), '#5e7042')]); const tmat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1 }); const h = hash(instanceIndex); tmat.colorNode = mix(mix(attribute('color').mul(h.mul(.55).add(.62)), vec3(.42, .2, .05).mul(h.mul(.8).add(.6)), gold.mul(.8)), vec3(.75, .79, .84), snow.mul(.62).mul(smoothstep(.0, .8, normalWorld.y)))
+  { const cone = mergeGeometries([paint(new THREE.IcosahedronGeometry(.036, 0).scale(1, 1.2, 1).translate(0, .04, 0), '#7f9458')]); const tmat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1 }); const h = hash(instanceIndex); tmat.colorNode = mix(mix(attribute('color').mul(h.mul(.55).add(.62)), vec3(.42, .2, .05).mul(h.mul(.8).add(.6)), gold.mul(.8)), vec3(.75, .79, .84), snow.mul(.62).mul(smoothstep(.0, .8, normalWorld.y)))
     const mc = new OffscreenCanvas(mT.image.width, mT.image.height), mcx = mc.getContext('2d', { willReadFrequently: true }); mcx.drawImage(mT.image, 0, 0); const md = mcx.getImageData(0, 0, mc.width, mc.height).data
     const N = Math.round(30000 * (Q.grid || 1)), o = new THREE.InstancedMesh(cone, tmat, N), R = rnd(77); o.count = 0; let tries = 0
     while (o.count < N && tries++ < N * 9) { const x = (R() - .5) * W, z = (R() - .5) * H, i = Math.floor((x / W + .5) * mc.width), j = Math.floor((z / H + .5) * mc.height), k = (j * mc.width + i) * 4; if (md[k] / 255 < .45 + R() * .5 || md[k + 1] > 60) continue; const s = .75 + R() * .7; put(o, x, heightAt(x, z) - .01, z, R() * 6, s, s * (.8 + R() * .5), s) } o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; scene.add(o) }

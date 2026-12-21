@@ -22,7 +22,7 @@ for p in glob.glob(R+'/out/*.glb'):
     d=f'{O}/mdl/{os.path.basename(p)}'
     if os.path.exists(d) and os.path.getmtime(d)>os.path.getmtime(p): continue
     run('weld',p,'/tmp/a.glb'); run('quantize','/tmp/a.glb','/tmp/b.glb','--quantize-position','14'); run('sparse','/tmp/b.glb',d)
-for p in glob.glob(R+'/out/*_skin.webp'): img(p,f'{O}/tex/{os.path.basename(p)}',2048,84)
+for p in glob.glob(R+'/out/*_skin.webp'): img(p,f'{O}/tex/{os.path.basename(p)}',1024 if 'folk_' in p else 2048,80)
 for m in sorted(os.listdir(R+'/mdl')):
     d=f'{O}/mdl/{m}.glb'
     if os.path.exists(d): continue

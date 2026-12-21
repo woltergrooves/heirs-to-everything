@@ -27,13 +27,13 @@ export async function loadFolk() {
     // rotate a bone about the model's own axes, whatever its rest pose is
     const rot = (b, x, y = 0, z = 0) => { const j = B[b]; if (!j) return; qa.setFromEuler(E.set(x, y, z)); j.n.quaternion.copy(qb.copy(j.p).multiply(qa).multiply(qc.copy(j.w))) }
     const s = (K.h + (r() - .5) * .09); o.scale.setScalar(s); const f = { o, kind, ph: r() * 6, walk: 0, act: 'idle', t: r() * 20, look: 0, B }
-    const down = kind === 'guard' ? .62 : .66
+    const down = kind === 'guard' ? .66 : .78
     f.pose = dt => {
       f.t += dt; const t = f.t, w = f.walk; f.ph += dt * 6.3 * w; const a = Math.sin(f.ph), b = Math.sin(f.ph + Math.PI), sw = .42 * w
       rot('thigh_l', a * sw); rot('thigh_r', b * sw); rot('calf_l', Math.max(0, Math.cos(f.ph)) * -0 + Math.max(0, -Math.cos(f.ph)) * .75 * w * -1 * -1); rot('calf_r', Math.max(0, Math.cos(f.ph)) * .75 * w); rot('foot_l', -.12 * a * w); rot('foot_r', -.12 * b * w)
       const br = Math.sin(t * 1.4) * .012, tw = a * .06 * w; rot('spine_01', .02 + br, tw); rot('spine_02', br, 0); rot('neck_01', 0, f.look * .4); rot('head', Math.sin(t * .6) * .04, f.look * .6 + Math.sin(t * .37) * .16 * (1 - w))
       let lx = b * .38 * w, rx = a * .38 * w, le = -.22 - .2 * w, re = -.22 - .2 * w, lz = 0, rz = 0
-      if (f.act === 'talk') { lx = -.45 + Math.sin(t * 2.1) * .16; le = -1.05 + Math.sin(t * 2.7) * .3; rx = -.3 + Math.sin(t * 1.7 + 1) * .2; re = -.95 + Math.sin(t * 2.3 + 2) * .35 } else if (f.act === 'wares') { lx = -.55 + Math.sin(t * .9) * .1; le = -.75 + Math.sin(t * 1.3) * .15; rx = -.5 + Math.sin(t * .8 + 2) * .15; re = -.7 + Math.sin(t * 1.1 + 1) * .2 } else if (f.act === 'fold' || kind === 'friar') { lx = -.35; rx = -.35; le = -1.25; re = -1.25; lz = .35; rz = -.35 }
+      if (f.act === 'talk') { lx = -.38 + Math.sin(t * 2.1) * .14; le = -1.05 + Math.sin(t * 2.7) * .3; rx = -.3 + Math.sin(t * 1.7 + 1) * .2; re = -.95 + Math.sin(t * 2.3 + 2) * .35 } else if (f.act === 'wares') { lx = -.55 + Math.sin(t * .9) * .1; le = -.75 + Math.sin(t * 1.3) * .15; rx = -.5 + Math.sin(t * .8 + 2) * .15; re = -.7 + Math.sin(t * 1.1 + 1) * .2 } else if (f.act === 'fold' || kind === 'friar') { lx = -.35; rx = -.35; le = -1.25; re = -1.25; lz = .35; rz = -.35 }
       if (kind === 'guard') { rx = -.18; re = -.45 }
       rot('upperarm_l', lx, 0, -down); rot('upperarm_r', rx, 0, down); rot('lowerarm_l', le, lz ? -.7 : 0, 0); rot('lowerarm_r', re, rz ? .7 : 0, 0)
       o.position.y = f.y0 + Math.abs(Math.cos(f.ph)) * .025 * w

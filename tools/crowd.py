@@ -111,7 +111,14 @@ class Folk:
         s.region(['spine_01','spine_02','spine_03','pelvis','clavicle_l','clavicle_r'],top,.013,.14,lambda p:p[1]<s.J['neck_01'][0][1]+.012,4)
         s.region(['upperarm_l','upperarm_r','lowerarm_l','lowerarm_r'],sleeve or top,.012,.16,None,2)
         if legs: s.region(['thigh_l','thigh_r','calf_l','calf_r'],legs,tight,.12)
-    def belt(s,y,mat_='leather'): s.shell(lambda u,a:(math.sin(a)*.5,y+.017-.034*u,s.J['pelvis'][0][2]+math.cos(a)*.5),2,30,mat_,gap=None) if False else None
+    def belt(s,y,mat_='leather',purse=True,extra=.022):
+        c=s.J['pelvis'][0]; P=[]
+        for a in np.linspace(0,2*math.pi,33):
+            d=Vector((math.sin(a),-math.cos(a),0)); h=s.core.ray_cast(Vector((c[0],-c[2],y))+d*.6,-d,.62); r=(.6-h[3] if h[0] else .15)+extra; P.append((c[0]+math.sin(a)*r,y-.012*math.cos(a),c[2]+math.cos(a)*r))
+        v,f=tube(P,.013,6); w=np.zeros((len(v),len(ORDER)),np.float32); w[:,I('pelvis')]=1; s.add(v,f,[(0,0)]*sum(len(q) for q in f),w,mat_)
+        if purse:
+            q=np.array(P[4]); s.shell(lambda u,a:(q[0]+.045*math.sin(a)*math.sin(.35+u*2.5),q[1]-.02-.12*u,q[2]+.012+.03*math.cos(a)*math.sin(.35+u*2.5)),7,10,mat_,gap=None,bone='pelvis')
+            s.rod((P[6][0],q[1],P[6][2]+.012),(P[6][0]+.02,q[1]-.2,P[6][2]+.02),.009,'wood','pelvis')
     def save(s):
         a=bpy.data.armatures.new('rig'); r=bpy.data.objects.new('rig',a); bpy.context.collection.objects.link(r); bpy.context.view_layer.objects.active=r; bpy.ops.object.mode_set(mode='EDIT')
         for n in ORDER:
@@ -130,12 +137,12 @@ class Folk:
         p=f'{OUT}/folk_{s.name}.glb'; bpy.ops.export_scene.gltf(filepath=p,export_format='GLB',export_yup=True,export_skins=True,export_animations=False,export_materials='EXPORT',export_influence_nb=4)
         q=glob.glob(f'{mh.R}/mh/skins/{s.skin}/*.png')[0]; Image.open(q).convert('RGB').resize((1024,1024),Image.LANCZOS).save(f'{OUT}/folk_{s.name}_skin.webp',quality=80)
         print(s.name,sum(len(p.vertices)-2 for l in by.values() for p in l[0].data.polygons),'tris',round(os.path.getsize(p)/1e6,2),'MB')
-def merchant(): s=Folk('merchant','male',48,.66,{'nose/nose-hump-incr':.3}); s.base(legs=None); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.13,.10,'cloth1',11,.022); s.hat('chaperon'); s.save()
-def craft(): s=Folk('craft','male',33,.45,{'head/head-square':.3},'young_caucasian_male'); s.base(); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.56,.055,'cloth1',9,.012,9,34); s.shell(lambda u,t:((t-.5)*.30*(1+.2*u),y+.02-u*.42,s.J['pelvis'][0][2]+.135+.045*u-abs(t-.5)*.09),7,7,'white',wrap=False,gap=.055,bone='pelvis'); s.hood(up_=False); s.hat('coif'); s.save()
-def porter(): s=Folk('porter','male',27,.5,{'nose/nose-scale-horiz-incr':.4},'young_caucasian_male2'); s.base(); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.62,.05,'cloth1',8,.012,9,34); s.hood(); s.save()
-def woman(): s=Folk('woman','female',36,.62,None,'middleage_caucasian_female'); s.base(legs=None); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.06,.17,'cloth1',12,.024); s.shell(lambda u,t:((t-.5)*.32*(1+.3*u),y+.02-u*.62,s.J['pelvis'][0][2]+.15+.10*u-abs(t-.5)*.1),8,8,'white',wrap=False,gap=.055,bone='pelvis'); s.veil(); s.save()
-def maid(): s=Folk('maid','female',22,.45,None,'young_caucasian_female'); s.base(legs=None,sleeve='cloth2'); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.05,.15,'cloth1',10,.022); s.hood('cloth2',cape=.16); s.save()
-def friar(): s=Folk('friar','male',52,.6,None,'old_caucasian_male'); s.base(legs=None); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.07,.12,'cloth1',10,.026); s.hood('cloth1',cape=.22); s.rod((.05,y-.03,s.J['pelvis'][0][2]+.17),(.07,y-.5,s.J['pelvis'][0][2]+.2),.007,'white','pelvis'); s.save()
-def guard(): s=Folk('guard','male',34,.5,{'head/head-square':.4,'chin/chin-width-incr':.4}); s.base(sleeve='steel2'); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.64,.05,'cloth1',10,.01,8,34); s.hood('steel2',cape=.18); s.hat('kettle'); h=s.J['hand_r'][1]; s.rod((h[0]-.02,h[1]-.7,h[2]+.03),(h[0]-.02,h[1]+1.45,h[2]+.03),.014,'wood','hand_r'); s.rod((h[0]-.02,h[1]+1.45,h[2]+.03),(h[0]-.02,h[1]+1.68,h[2]+.03),.009,'steel','hand_r'); s.save()
+def merchant(): s=Folk('merchant','male',48,.66,{'nose/nose-hump-incr':.3}); s.base(legs=None); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.13,.10,'cloth1',13,.034); s.belt(y-.02); s.hood(up_=False,cape=.12); s.hat('chaperon'); s.save()
+def craft(): s=Folk('craft','male',33,.45,{'head/head-square':.3},'young_caucasian_male'); s.base(); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.56,.055,'cloth1',9,.018,9,34); s.belt(y-.01,purse=False); s.shell(lambda u,t:((t-.5)*.30*(1+.2*u),y+.02-u*.42,s.J['pelvis'][0][2]+.135+.045*u-abs(t-.5)*.09),7,7,'white',wrap=False,gap=.055,bone='pelvis'); s.hood(up_=False); s.hat('coif'); s.save()
+def porter(): s=Folk('porter','male',27,.5,{'nose/nose-scale-horiz-incr':.4},'young_caucasian_male2'); s.base(); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.62,.05,'cloth1',8,.018,9,34); s.belt(y-.01); s.hood(); s.save()
+def woman(): s=Folk('woman','female',36,.62,None,'middleage_caucasian_female'); s.base(legs=None); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.06,.17,'cloth1',13,.036); s.belt(y-.005); s.shell(lambda u,t:((t-.5)*.32*(1+.3*u),y+.02-u*.62,s.J['pelvis'][0][2]+.15+.10*u-abs(t-.5)*.1),8,8,'white',wrap=False,gap=.055,bone='pelvis'); s.veil(); s.save()
+def maid(): s=Folk('maid','female',22,.45,None,'young_caucasian_female'); s.base(legs=None,sleeve='cloth2'); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.05,.15,'cloth1',12,.034); s.belt(y-.005,purse=False); s.hood('cloth2',cape=.16); s.save()
+def friar(): s=Folk('friar','male',52,.6,None,'old_caucasian_male'); s.base(legs=None); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.07,.12,'cloth1',12,.034); s.belt(y-.01,'white',False); s.hood('cloth1',cape=.22); s.rod((.05,y-.03,s.J['pelvis'][0][2]+.17),(.07,y-.5,s.J['pelvis'][0][2]+.2),.007,'white','pelvis'); s.save()
+def guard(): s=Folk('guard','male',34,.5,{'head/head-square':.4,'chin/chin-width-incr':.4}); s.base(sleeve='steel2'); y=s.J['spine_01'][0][1]+.05; s.skirt(y,.64,.05,'cloth1',10,.016,8,34); s.belt(y-.01); s.hood('steel2',cape=.18); s.hat('kettle'); h=s.J['hand_r'][1]; s.rod((h[0]-.02,h[1]-.7,h[2]+.03),(h[0]-.02,h[1]+1.45,h[2]+.03),.014,'wood','hand_r'); s.rod((h[0]-.02,h[1]+1.45,h[2]+.03),(h[0]-.02,h[1]+1.68,h[2]+.03),.009,'steel','hand_r'); s.save()
 if __name__=='__main__':
     for n in (sys.argv[1:] or 'merchant craft porter woman maid friar guard'.split()): globals()[n]()

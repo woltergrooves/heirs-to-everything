@@ -33,7 +33,7 @@ export async function createMap() {
     let c = texture(cT).rgb; c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, .78).mul(vec3(1.0, .99, 1.04)); c = c.mul(float(1.25).add(d.mul(.34)).add(fine.mul(.16)).add(furrow.sub(.5).mul(.14).mul(forest.oneMinus())))
     c = mix(c, vec3(.035, .07, .085), smoothstep(.35, .8, water))
     c = mix(c, c.mul(vec3(1.32, .92, .5)), gold.mul(forest.mul(.85).add(.25))); c = mix(c, c.mul(vec3(.92, 1.16, .86)), spring)
-    const s = smoothstep(.16, -.12, mask.b.add(d.mul(.34)).add(fine.mul(.12)).sub(snow.mul(.60))).mul(smoothstep(.5, .1, water)).mul(float(1).sub(forest.mul(.5))).mul(furrow.mul(.25).add(.72)); c = mix(c, mix(c, vec3(.42, .38, .33), .45), snow.mul(.8)); c = mix(c, vec3(.66, .70, .78), s)
+    const s = smoothstep(.16, -.12, mask.b.add(d.mul(.34)).add(fine.mul(.12)).sub(snow.mul(.60))).mul(smoothstep(.5, .1, water)).mul(float(1).sub(forest.mul(.5))).mul(furrow.mul(.25).add(.72)); c = mix(c, mix(c, vec3(.24, .20, .15), .5), snow.mul(.8)); c = mix(c, vec3(.60, .65, .74), s)
     m.colorNode = c; m.normalNode = normalMap(texture(nT), float(1.35)); m.roughnessNode = mix(float(.95), float(.35), water.mul(smoothstep(.4, .9, water))) }
   const land = new THREE.Mesh(g, m); land.receiveShadow = true; land.castShadow = true; scene.add(land)
 
@@ -111,7 +111,7 @@ export async function createMap() {
   function trouble(id, on) { let s = smoke.get(id); if (on && !s) { s = new THREE.Group(); for (const [dx, dz, k] of [[-.1, .05, 1], [.14, -.08, .8]]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(.7 * k, 1.3 * k), smk); q.position.set(dx, .6 * k, dz); q.renderOrder = 4; s.add(q) } s.position.copy(towns[id].pos); scene.add(s); smoke.set(id, s) } if (s) s.visible = !!on }
 
   const ctl = new MapControls(camera, document.createElement('div')); ctl.enableDamping = true; ctl.dampingFactor = .07; ctl.minDistance = 4.2; ctl.maxDistance = 58; ctl.minPolarAngle = .12; ctl.maxPolarAngle = 1.18; ctl.zoomSpeed = .9; ctl.screenSpacePanning = false
-  const SEAS = { spring: [0, 0, 1], summer: [0, .12, .2], autumn: [0, .95, 0], winter: [.85, .2, 0] }; let want = SEAS.winter, fly = null, tall = false
+  const SEAS = { spring: [0, 0, 1], summer: [0, .12, .2], autumn: [0, .95, 0], winter: [.62, .3, 0] }; let want = SEAS.winter, fly = null, tall = false
   const api = {
     scene, camera, ctl, towns, look: { bloom: .1, threshold: 1, vignette: .45, sat: 1.18, warm: [1.04, 1.0, .95], tone: 'agx', gain: 1.25, contrast: 1.22 },
     build, banner, army, trouble, at,

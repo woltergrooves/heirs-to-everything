@@ -21,5 +21,13 @@ export default {
   cab: ['Encyclopedia.com, "Cabochiens"', 'https://encyclopedia.com/reference/encyclopedias-almanacs-transcripts-and-maps/cabochiens'],
   slu: ['Encyclopedia.com, "Claus Sluter"', 'https://encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/claus-sluter'],
   past: ['The Past, "1385 and all that"', 'https://www.the-past.com/feature/1385-and-all-that-the-failed-french-conquest-of-england/'],
+  acc: ['Mouillebouche (ed.), building accounts of the ducal residence in Dijon, 2024', 'https://www.cecab-chateaux-bourgogne.fr/Documents/Articles/hotel%20ducal%20IV%20textes%202024%20numerique.pdf'],
+  mba: ['Musée des Beaux-Arts de Dijon, the chapel and residences of the dukes, 2014', 'https://www.cecab-chateaux-bourgogne.fr/Documents/Articles/Sainte_Chapelle_de_Dijon.pdf'],
+  foc: ['Ville de Dijon, "Le palais des ducs"', 'https://patrimoine.dijon.fr/wp-content/uploads/sites/20/2023/05/2021_focus_palais_ducs.pdf'],
+  pil: ['French Ministry of Culture, pillar from the Sainte-Chapelle', 'https://pop.culture.gouv.fr/notice/joconde/01380006892'],
+  tmb: ['French Ministry of Culture, tomb of Philip the Bold', 'https://pop.culture.gouv.fr/notice/joconde/01370039492'],
+  hor: ['Study of medieval clockmakers', 'https://core.ac.uk/download/223667822.pdf'],
+  kle: ['Kleinclausz, "Dijon et Beaune", 1907', 'https://archive.org/details/dijonetbeaune00kleiuoft'],
+  sqd: ['Dijon tourist office, Square des Ducs', 'https://www.destinationdijon.com/patrimoine-naturel/square-des-ducs/'],
   cli: ['Cliopatria and Natural Earth map data', 'https://github.com/Seshat-Global-History-Databank/cliopatria']
 }

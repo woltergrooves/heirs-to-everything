@@ -2,7 +2,7 @@
 // The 3D scene is in scene.js next to this file and is only downloaded when it is needed.
 // says(s, r) returns [what they say, what it changes]. A thing's key is also its fact in content/facts.
 export default {
-  id: 'bruges', order: 1, name: 'Bruges', sub: 'The market, early', sound: 'bruges', bell: 147,
+  id: 'bruges', order: 1, town: 'bruges', name: 'Bruges', sub: 'The market, early', sound: 'bruges', bell: 147,
   open: s => s.lands.flanders.own, facts: ['market'],
   // how the scene looks this turn
   state: s => { const u = s.lands.flanders.unrest; return { trade: Math.max(.08, 1 - u / 95), unrest: u / 100, rain: s.season % 2 ? .8 : .35 } },

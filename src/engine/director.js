@@ -13,7 +13,7 @@ export class Director {
   // ---- getting a place ready, in the background or on demand; asking twice gives the same work
   async get(name) {
     const stage = await this.ready
-    if (!this.made.has(name)) { const p = this.builders[name]().then(pl => stage.add(name, pl)); this.made.set(name, p); p.catch(() => this.made.delete(name)) }
+    if (!this.made.has(name)) { const p = this.builders[name]().then(pl => { if (this.made.get(name) !== p) { pl.dispose?.(); throw Error(name + ' is no longer needed') } return stage.add(name, pl) }); this.made.set(name, p); p.catch(() => this.made.delete(name)) }
     return this.made.get(name)
   }
   async prepare(name, arg, tell) { const p = await this.get(name); await p.prepare?.(arg); const k = p.warmKey?.(arg) ?? 'one'; p.warmed ||= new Map()

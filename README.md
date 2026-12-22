@@ -27,7 +27,7 @@ Every file in `src/content` is picked up by itself. Nothing has to be registered
 
 - `src/content`: words, people, facts, places. Start here.
 - `src/rules`: what the game does with them. Plain functions on one state object, no screen code. `family.js` is blood, births, upbringing and weddings; `will.js` is the will, who accepts whom, and the day a ruler dies.
-- `src/kits`: building blocks for places: `build.js` (walls, roofs, windows), `folk.js` (townspeople), `walk.js` (walking and crowds), `human.js` (faces up close).
+- `src/kits`: building blocks for places: `build.js` (walls, roofs, windows), `folk.js` (townspeople), `walk.js` (walking and crowds), `human.js` (faces up close), `surface.js` (weathered stone, leaded glass, painted wood, the sky).
 - `src/world`: the map and the candle-lit room.
 - `src/engine`: loading, drawing, changing place, updates. Rarely needs a change.
 - `src/ui`: the screens.
@@ -53,11 +53,11 @@ Every file in `src/content` is picked up by itself. Nothing has to be registered
 - `npm test`: rules, balance, old saves, all content.
 - `npm run many 1000`: plays a thousand dynasties in six ways, and reports wins, brothers with armies, stuck runs and the slowest turn.
 - `npm run build && npm run preview`, then `npm run trouble` (breaks downloads, graphics and screens on purpose) and `npm run smooth` (waiting times and memory at iPad size). `node tools/auto.mjs 3` plays whole dynasties.
-- `lab.html?p=bruges` shows one place without the game. `npm run still bruges` makes its loading picture.
+- `lab.html?p=bruges` shows one place without the game; add `&cam=x,y,z,tx,ty,tz` to look from anywhere. `npm run still bruges` makes its loading picture.
 - `npm run portraits` makes the small faces for the family tree again (needs `npm run dev`).
 - `?gl` forces WebGL2, `?quality=low|medium|high` sets the picture.
 - `tools/*.py` rebuild the models and the map; not needed to run the game.
 
-Not built yet: choosing marriages, goals and secrets, council seats and factions (steps 2 to 4 of the dynasty design), the court in Dijon on foot, the wedding prologue of 1369, a second starting ruler.
+Not built yet: choosing marriages, goals and secrets, council seats and factions (steps 2 to 4 of the dynasty design), the wedding prologue of 1369, a second starting ruler.
 
 Credits: Poly Haven and MakeHuman (CC0), Mapzen terrain tiles, Natural Earth, three.js (MIT), Alegreya and Grenze Gotisch (OFL). Borders checked against Cliopatria (CC BY 4.0).

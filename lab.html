@@ -1,14 +1,15 @@
 <!doctype html><meta name=viewport content="width=device-width"><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id=c></canvas>
-<!-- Look at one place without the game: lab.html?p=map | chamber&who=john&mood=angry | chamber&model=maiden&hair=2&kin=1 | bruges&v=x,z,yaw,pitch  (add &gl for WebGL2) -->
+<!-- Look at one place without the game: lab.html?p=map | chamber&who=john&mood=angry | chamber&model=maiden&hair=2&kin=1 | bruges&v=x,z,yaw,pitch  (add &gl for WebGL2, &cam=x,y,z,tx,ty,tz to look from anywhere) -->
 <script type=module>
 import { Stage } from './src/engine/stage.js'
 import { buildPlace, PLACES } from './src/content/index.js'
 const q = new URLSearchParams(location.search), id = q.get('p') || 'bruges', s = await Stage.create(document.getElementById('c')); window.stage = s
 let p, arg; if (id === 'chamber') { p = await (await import('./src/world/chamber.js')).createChamber(s.r); arg = { id: q.get('who') || 'margaret', mood: q.get('mood') || 'calm' }; if (q.has('model')) arg.face = (await import('./src/content/faces.js')).plain(q.get('model'), +(q.get('hair') || 1), +(q.get('kin') || 0)) }
 else if (id === 'map') { p = await (await import('./src/world/map.js')).createMap(); window.map = p }
-else { p = await buildPlace(id, { canvas: () => s.canvas, renderer: s.r }); arg = { trade: +(q.get('trade') || .8) } }
+else { p = await buildPlace(id, { canvas: () => s.canvas, renderer: s.r }); arg = { trade: +(q.get('trade') || .8), season: +(q.get('season') ?? 2), baths: +(q.get('baths') || 0) } }
 s.add(id, p); if (q.has('empty')) p.enter = () => p.frame(); else if (arg?.id) await p.prepare(arg); await s.warm(p); await s.show(id, arg)
 if (id === 'map') { p.focus(q.get('at') || 'bruges', +(q.get('d') || 26), true); if (q.get('season')) { p.season(q.get('season')); p.snapSeason() } }
 if (q.get('v')) { const [x, z, y, t] = q.get('v').split(',').map(Number); Object.assign(p.me, { x, z, yaw: y, pitch: t || 0 }) }
+if (q.get('cam')) { const [x, y, z, a, b, c] = q.get('cam').split(',').map(Number), u = p.update; p.update = (d, t) => { u.call(p, d, t); p.camera.position.set(x, y, z); p.camera.lookAt(a, b, c) } }
 const f0 = s.frames, iv = setInterval(() => { if (s.frames > f0 + (+q.get('n') || 3)) { clearInterval(iv); window.__ready = true } }, 100)
 </script>

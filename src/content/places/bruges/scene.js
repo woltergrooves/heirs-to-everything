@@ -1,31 +1,26 @@
 // The Markt of Bruges, 1384, at eye level. North is -z, the belfry stands on the south side.
 import * as THREE from 'three/webgpu'
-import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { texture, uv, vec2, vec3, float, color, mix, smoothstep, normalMap, mx_noise_float, mx_fractal_noise_float, positionWorld, positionLocal, time, sin, uniform, normalWorld, bumpMap, step } from 'three/tsl'
 import { bag, breathe, clear as wipe } from '../../../engine/assets.js'
 import { Q } from '../../../engine/device.js'
 import { Builder, rnd } from '../../../kits/build.js'
 import { loadFolk } from '../../../kits/folk.js'
+import { surface, leaded, sky } from '../../../kits/surface.js'
 import { walkable, crowded } from '../../../kits/walk.js'
 
 export default async function bruges({ canvas }) {
   const use = bag()
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, 1, .08, 420), R = rnd(1384)
   const names = { brick: 'medieval_red_brick', tile: 'clay_roof_tiles_02', cobble: 'cobblestone_floor_04', wood: 'medieval_wood', plaster: 'plastered_wall_04', reed: 'reed_roof_03', linen: 'rough_linen', stone: 'medieval_blocks_05', plank: 'wooden_planks' }
-  const T = {}, props = {}; let make, hdr
-  await Promise.all([...Object.entries(names).map(async ([k, n]) => { T[k] = await use.pbr(n) }), ...['wine_barrel_01', 'wicker_basket_01', 'wicker_basket_02', 'wooden_crate_02', 'food_apple_01', 'jug_01', 'wooden_bowl_01'].map(async n => { props[n] = (await use.glb(n)).scene }), loadFolk(use).then(f => { make = f }), use.buffer('sky.hdr').then(b => { const d = new HDRLoader().parse(b); hdr = new THREE.DataTexture(d.data, d.width, d.height, THREE.RGBAFormat, d.type); hdr.colorSpace = THREE.LinearSRGBColorSpace; hdr.minFilter = hdr.magFilter = THREE.LinearFilter; hdr.generateMipmaps = false; hdr.flipY = true; hdr.needsUpdate = true })])
-  hdr.mapping = THREE.EquirectangularReflectionMapping
-  scene.background = hdr; scene.environment = hdr; scene.environmentIntensity = .55; scene.backgroundIntensity = .85
-  scene.backgroundRotation.y = scene.environmentRotation.y = 2.35
-  scene.fog = new THREE.FogExp2('#c4c3bd', .0052)
-
-  const S = (t, rep, tint = '#ffffff', o = {}) => { const m = new THREE.MeshStandardNodeMaterial({ roughness: 1, side: o.side || THREE.FrontSide }), u = uv().mul(rep), stain = mx_fractal_noise_float(positionWorld.mul(vec3(.55, .2, .55)), 3).mul(.5).add(.5); const wet = smoothstep(1.6, 0, positionWorld.y).mul(o.wet ?? .3); const d = texture(t.map, u).rgb; m.colorNode = (o.grey ? mix(vec3(d.r.add(d.g).add(d.b).div(3)), d, 1 - o.grey) : d).mul(color(tint)).mul(stain.mul(.55).add(.72)).mul(wet.oneMinus()); m.normalNode = normalMap(texture(t.normalMap, u), float(o.n ?? 1)); const arm = texture(t.arm, u); m.roughnessNode = arm.g; m.aoNode = arm.r; return m }
+  const T = {}, props = {}; let make
+  await Promise.all([...Object.entries(names).map(async ([k, n]) => { T[k] = await use.pbr(n) }), ...['wine_barrel_01', 'wicker_basket_01', 'wicker_basket_02', 'wooden_crate_02', 'food_apple_01', 'jug_01', 'wooden_bowl_01'].map(async n => { props[n] = (await use.glb(n)).scene }), loadFolk(use).then(f => { make = f }), sky(use, scene)])
+  const S = surface
   const wet = uniform(.5)
   const M = {
     brick: S(T.brick, .42, '#e2b7a2'), brick2: S(T.brick, .42, '#c9a58c', { grey: .3 }), brickd: S(T.brick, .42, '#a88474'), tile: S(T.tile, .34, '#a87a64', { grey: .35, wet: 0 }), slate: S(T.tile, .3, '#59626c', { grey: 1, wet: 0 }), wood: S(T.wood, .5, '#8a6a4c'), beam: S(T.plank, .11, '#a08060'), plank: S(T.plank, .6, '#a5835e'), plaster: S(T.plaster, .3, '#e6d6b4', { n: 1.4 }), plaster2: S(T.plaster, .3, '#c99f7a', { n: 1.4 }), stone: S(T.stone, .45, '#d9cdb6', { grey: .5 }), reed: S(T.reed, .3, '#a58d62', { wet: 0 }),
     dark: new THREE.MeshStandardNodeMaterial({ color: '#0d0b0a', roughness: 1 }), iron: new THREE.MeshStandardNodeMaterial({ color: '#26262a', metalness: .8, roughness: .6 })
   }
-  { const g = M.glass = new THREE.MeshPhysicalNodeMaterial({ roughness: .18, metalness: .1 }); const u = positionWorld.x.add(positionWorld.z).mul(7), v = positionWorld.y.mul(7), a = u.add(v).fract().sub(.5).abs(), b = u.sub(v).fract().sub(.5).abs(), lead = smoothstep(.44, .48, a.max(b)); g.colorNode = mix(mix(color('#1a2524'), color('#31413a'), mx_noise_float(vec3(u.add(v).floor(), u.sub(v).floor(), 3)).add(.5)), color('#0b0b0b'), lead); g.roughnessNode = mix(float(.12), float(.8), lead); g.normalNode = bumpMap(mx_noise_float(vec3(u.add(v).floor(), u.sub(v).floor(), 1)).mul(a.sub(b)), .05) }
+  M.glass = leaded()
 
   // ground: worn cobbles, mud, straw and puddles
   { const g = new THREE.PlaneGeometry(220, 220, 1, 1); g.rotateX(-Math.PI / 2); const p = positionWorld.xz, u = p.mul(.36), m = new THREE.MeshStandardNodeMaterial(); const big = mx_fractal_noise_float(p.mul(.07), 4).mul(.5).add(.5), mid = mx_fractal_noise_float(p.mul(.42), 3).mul(.5).add(.5), fine = mx_noise_float(p.mul(9)).mul(.5).add(.5); const d = texture(T.cobble.map, u).rgb, arm = texture(T.cobble.arm, u); const mud = smoothstep(.5, .74, big.mul(.6).add(mid.mul(.5))).mul(.85), pud = smoothstep(.62, .70, mid.mul(.75).add(big.oneMinus().mul(.38)).sub(arm.r.mul(.06))).mul(wet)

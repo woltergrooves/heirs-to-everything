@@ -1,0 +1,11 @@
+// npm run many 1000: plays that many dynasties without a screen, in several ways, and reports what a player would notice.
+import { createServer } from 'vite'
+const n = +(process.argv[2] || 1000), v = await createServer({ server: { middlewareMode: true, watch: null, hmr: false }, appType: 'custom', logLevel: 'error' }), { play } = await v.ssrLoadModule('/test/play.js'), E = await v.ssrLoadModule('/src/rules/index.js')
+const ways = { sensible: ['sense', {}], careless: ['random', {}], 'one hand': ['sense', { plan: { will: 'keep' } }], 'divide all': ['sense', { plan: { will: 'split' } }], 'always the court': ['sense', { plan: { teach: 'court' } }], 'always the steward': ['sense', { plan: { teach: 'steward' } }] }
+let slow = 0, stuck = 0; const stories = new Map()
+for (const [name, [mind, opts]] of Object.entries(ways)) {
+  let win = 0, turns = 0, claims = 0, lost = 0, split = 0; const heirs = {}, why = {}, k = Math.ceil(n / 6)
+  for (let i = 0; i < k; i++) { let t = 0; try { const { s, first } = play(i * 7919 + Object.keys(ways).indexOf(name) * 101, mind, { ...opts, time: x => { slow = Math.max(slow, x) } }); win += s.over.win; turns += s.turn; why[s.over.why] = (why[s.over.why] || 0) + 1; claims += s.seen.some(x => x.startsWith('brotherclaim')); lost += s.chron.some(c => /out of your hands|by force/.test(c.x)); split += Object.values(s.lands).some(L => L.by); if (first) heirs[E.relation({ ...s, ruler: 'philip' }, 'philip', first.who) + (first.who === 'john' ? ' John' : '')] = (heirs[E.relation(s, 'philip', first.who) + (first.who === 'john' ? ' John' : '')] || 0) + 1; const key = s.turn > 12 ? s.chron.map(c => c.y + c.x).join('|') : Math.random(); stories.set(key, (stories.get(key) || 0) + 1) } catch (e) { stuck++; console.log('  PROBLEM', name, i, e.message) } }
+  console.log(name.padEnd(20), `wins ${(win / k * 100).toFixed(0)}%`.padEnd(10), `turns ${(turns / k).toFixed(0)}`, ` brother with an army ${(claims / k * 100).toFixed(0)}%, land lost to family ${(lost / k * 100).toFixed(0)}%, family lands at the end ${(split / k * 100).toFixed(0)}%`, JSON.stringify(why), JSON.stringify(heirs))
+}
+console.log(`stuck ${stuck}, identical stories ${[...stories.values()].filter(x => x > 1).length}, slowest turn ${slow.toFixed(1)} ms`); await v.close(); process.exit(stuck ? 1 : 0)

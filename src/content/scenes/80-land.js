@@ -1,5 +1,6 @@
 // The land.
 import { X, I, P, has } from '../words.js'
+import { word } from '../../rules/family.js'
 export default [
   { id: 'debt', who: 'steward', label: I, once: 1, must: s => s.flags.debt && s.turn >= (s.debt || 99),
     t: () => 'The Lombards are here, my lord. The same beautiful handwriting. They would like their twenty back, and ten more for the pleasure of waiting.',
@@ -11,7 +12,7 @@ export default [
     t: () => 'It is the sickness, my lord. It came in at Sluis, and it is in Bruges now. The bells have stopped, because there is no one to ring them. Shall we close the roads?',
     c: [
       { l: 'Close them. Feed those inside.', h: 'supplies- gold- calm+', do: (s, r, f) => { f({ supplies: -12, gold: -6, unrest: { flanders: -6 }, authority: 4 }); return 'It passes, as it does. In one street they have painted your arms on a wall, badly, with great affection.' } },
-      { l: 'Keep trade moving.', h: 'gold+ calm- risk', do: (s, r, f) => { f({ gold: 8, unrest: { flanders: 14, artois: 8 }, soldiers: -8 }); if (r.chance(.12) && has(s, 'girl') && s.ruler !== 'girl') { f({ kill: 'girl' }); return 'The ships come in, and so does everything on them. ' + (P(s) ? 'Your daughter' : 'Your sister') + ' Margaret sickens on a Tuesday.' } return 'The ships come in, and so does everything on them.' } }] },
+      { l: 'Keep trade moving.', h: 'gold+ calm- risk', do: (s, r, f) => { f({ gold: 8, unrest: { flanders: 14, artois: 8 }, soldiers: -8 }); if (r.chance(.12) && has(s, 'girl') && s.ruler !== 'girl') { f({ kill: 'girl' }); return 'The ships come in, and so does everything on them. ' + `Your ${word(s, s.ruler, 'girl')} Margaret sickens on a Tuesday.` } return 'The ships come in, and so does everything on them.' } }] },
   { id: 'harvest', who: 'steward', label: I, w: 5, cool: 13, when: s => s.turn > 2,
     t: s => ['It has rained since midsummer, and the grain is standing black in the fields. The barns belong to the abbeys and the abbots belong to God, so I thought I had better ask you.', 'No rain since Easter, my lord. The mills have stopped, and the millers are sitting in the shade looking philosophical. The abbeys have grain, and they have good locks.', 'Hail, my lord, as large as eggs, for a quarter of an hour. That was the harvest. The abbots say it is a sign, and that the sign does not apply to their barns.'][s.turn % 3],
     c: [

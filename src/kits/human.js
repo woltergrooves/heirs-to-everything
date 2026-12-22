@@ -44,7 +44,7 @@ export async function dress(def, use) {
   m.steel = new P({ color: '#8d9096', metalness: 1, roughness: .38 })
   return m
 }
-// def is a person from content/people: { model, look }
+// def is a face from content/faces.js: { model, look }. look.kin (0 to 1) is how much of the family nose someone has
 export async function human({ model, look }) {
   const use = bag(), def = { ...look, model }; let g, mats
   try { [g, mats] = await Promise.all([use.glb(model), dress(def, use)]) } catch (e) { use.empty(); throw e }
@@ -60,6 +60,7 @@ export async function human({ model, look }) {
   const face = { target: {}, now: {}, gaze: new THREE.Vector2(), g: new THREE.Vector2(), next: 1.5, blink: 0, talk: 0, t: Math.random() * 9 }
   const head = new THREE.Group(); head.add(root)
   const set = (k, v) => { for (const m of morphs) { const i = m.morphTargetDictionary[k]; if (i !== undefined) m.morphTargetInfluences[i] = v } }
+  set('kin', look.kin || 0)
   return {
     root: head, mats, eyes, eyeY: eyes.reduce((y, e) => y + e.position.y / eyes.length, 0),
     dispose() { for (const m of Object.values(mats)) m.dispose(); use.empty() },

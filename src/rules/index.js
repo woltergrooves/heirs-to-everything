@@ -1,6 +1,8 @@
 // The rules. Pure functions on a plain state object; nothing here knows about the screen.
 export { newRun, SAVE } from './setup.js'
-export { age, held, cap, fx, learn, chronicle } from './effects.js'
+export { age, held, cap, fx, trait, skill, learn, chronicle } from './effects.js'
+export { family, blood, children, siblings, relation, word, leftOut, birth, raise, entrust, lessons, comeOfAge, marry, teachers, teacherName, best, worst, inWords } from './family.js'
+export { heirOf, promises, givable, accepts, seal, loyal, emptyWill, firstFree } from './will.js'
 export { LAST_YEAR, heirs, takeHeirloom, won, finish } from './house.js'
 export { startTurn, endTurn, crisis } from './turn.js'
 export { choose, afterScene } from './council.js'

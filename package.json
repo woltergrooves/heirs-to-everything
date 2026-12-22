@@ -1,7 +1,7 @@
 {
   "name": "heirs-to-everything",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port 5199",
@@ -10,6 +10,8 @@
     "preview": "vite preview --port 5200",
     "new": "node tools/new.mjs",
     "still": "node tools/still.mjs",
+    "many": "node tools/many.mjs",
+    "portraits": "node tools/portraits.mjs",
     "trouble": "node tools/trouble.mjs",
     "smooth": "node tools/smooth.mjs"
   },

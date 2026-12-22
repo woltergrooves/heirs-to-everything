@@ -2,8 +2,10 @@
 // Storage may be missing (private mode, sandbox): the game then plays on without it.
 import { SAVE, newRun, cast } from './setup.js'
 import { rng } from './rng.js'
+import { comeOfAge, marry } from './family.js'
+import { present } from './turn.js'
 import { WHO, sceneById } from '../content/index.js'
-import { HEIRLOOMS, MOTTOS, OMENS } from '../content/lists.js'
+import { TRAITS, HEIRLOOMS, MOTTOS, OMENS } from '../content/lists.js'
 import { start } from '../content/lands.js'
 const RUN = 'heirs.run.v1', LEG = 'heirs.legacy.v1'
 const box = (() => { try { const t = '__t'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage } catch { return null } })()
@@ -13,7 +15,21 @@ const write = (k, v) => { try { box?.setItem(k, JSON.stringify(v)); return !!box
 
 // ---- an update must never cost anyone a run ----
 // STEPS[n] turns a run of version n into version n + 1. Only for things that `mend` cannot work out by itself.
-const STEPS = { 1: s => s }
+const STEPS = { 1: s => s,
+  // version 3: the family. Everyone gets parents, skills and up to three traits; the one trait they had stays.
+  2: s => {
+    const r = rng((s.seed || 1) ^ 1384), K = ['rule', 'war', 'words', 'guile'], tie = { anthony: ['philip', 'margaret'], grandson: ['john', 'bavaria'] }
+    for (const [k, p] of Object.entries(s.people)) {
+      const w = WHO.find(w => w.id === k); if (!w) continue; const t = p.trait; delete p.trait; p.traits = {}
+      if (tie[k]) [p.dad, p.mum] = tie[k]; else for (const x of ['in', 'dad', 'mum', 'wed', 'title']) if (w[x]) p[x] = w[x]
+      if (w.body) p.body = w.body; const g = w.gift || w.sk || {}, grown = s.year - p.born >= 16; p.sk = {}; for (const x of K) p.sk[x] = Math.round((g[x] ?? 5) * (grown ? 1 : .5))
+      if (grown) delete p.child; else { p.child = 1; p.gift = { ...g }; p.by = 'mother' }
+      if (TRAITS[t]) p.traits[TRAITS[t].k] = t; p.traits.born ||= r.pick(Object.keys(TRAITS).filter(x => TRAITS[x].k === 'born'))
+    }
+    for (const id of ['catherine', 'bonne']) if (!s.people[id]) { const p = s.people[id] = cast(WHO.find(w => w.id === id), s, r); if (s.year - p.born >= 16) comeOfAge(s, id, r) }
+    if (s.people.john && (s.flags.cambrai || s.flags.halfcambrai || s.people.grandson)) marry(s, 'john', 'bavaria', r); if (s.people.girl && s.flags.cambrai) marry(s, 'girl', 'ostrevant', r)
+    s.will = { heir: null, lands: {}, sealed: 0 }; s.count = 0; return s
+  } }
 export function upgrade(s) {
   if (!s || typeof s !== 'object' || !s.res || !s.lands || !s.people?.[s.ruler]) return null
   for (let v = s.v || 1; v < SAVE; v++) { s = STEPS[v]?.(s) || s; s.v = v + 1 }
@@ -31,8 +47,8 @@ export function mend(s) {
   if (s.gift) { s.gift.pick = s.gift.pick.filter(k => HEIRLOOMS[k]); if (!s.gift.pick.length) s.gift.pick = Object.keys(HEIRLOOMS).filter(k => !s.heirlooms.includes(k)).slice(0, 3) }
   // people already at the council: a scene that was removed goes home, a scene that was rewritten shows its new choices
   s.council = (s.council || []).filter(c => sceneById[c.id] && s.people[c.who]).map(c => {
-    const e = sceneById[c.id]; if (c.pick === null && (c.choices.length !== e.c.length)) c.choices = e.c.map(x => ({ l: typeof x.l === 'function' ? x.l(s) : x.l, h: x.h, ok: !x.if || !!x.if(s) }))
-    if (c.pick === null && !c.choices.some(x => x.ok)) c.choices.forEach((x, i) => { x.ok = !e.c[i].if || !!e.c[i].if(s) }); return c })
+    const e = sceneById[c.id]; if (e.cast && !c.as) return null; if (c.pick === null && (c.choices.length !== e.c.length)) c.choices = present(s, e, c.as).choices
+    if (c.pick === null && !c.choices.some(x => x.ok)) c.choices.forEach((x, i) => { x.ok = !e.c[i].if || !!e.c[i].if(s, c.as) }); return c }).filter(Boolean)
   if (s.phase === 'council' && s.council.every(c => c.pick !== null) && !s.pendingEnd) s.phase = 'act'
   return s
 }

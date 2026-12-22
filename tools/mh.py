@@ -49,7 +49,8 @@ MORPHS={'blink':{'eye-left-closure':1,'eye-right-closure':1},
  'sad':{'eyebrows-left-inner-up':.9,'eyebrows-right-inner-up':.9,'mouth-depression':.55},
  'surprise':{'eyebrows-left-up':.7,'eyebrows-right-up':.7,'eye-left-opened-up':.5,'eye-right-opened-up':.5,'mouth-open':.12},
  'open':{'mouth-open':.38},'purse':{'mouth-pursing':.5}}
-def morph(v,k): return v+sum(x*target(EXP+n) for n,x in MORPHS[k].items())
+KIN={'nose/nose-hump-incr':.8,'nose/nose-scale-vert-incr':.6,'nose/nose-point-down':.45,'nose/nose-scale-depth-incr':.4} # the nose of the house
+def morph(v,k): return v+sum(x*target(n) for n,x in KIN.items()) if k=='kin' else v+sum(x*target(EXP+n) for n,x in MORPHS[k].items())
 class Clo:
     def __init__(s,p,obj=None):
         s.scale={};s.off=[];s.v0=0;rows=[];on=False
@@ -60,7 +61,7 @@ class Clo:
             elif a[0]=='obj_file': o=a[1]
             elif a[0]=='verts': on=True
             elif on and (a[0].lstrip('-').isdigit()): rows.append([float(x) for x in a])
-            elif on: on=False
+            elif on and rows: on=False
         s.rows=rows; s.V,s.UV,s.F=load_obj(os.path.dirname(p)+'/'+(obj or o))
     def fit(s,b):
         sc=np.array([abs(b[s.scale[k][0]][i]-b[s.scale[k][1]][i])/s.scale[k][2] if k in s.scale else 1 for i,k in enumerate('xyz')])

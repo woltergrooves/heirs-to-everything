@@ -51,9 +51,12 @@ def tube(P,r,n=10,closed=False):
     F=grid(L,n,True); return np.array(V),F
 def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 class Person:
-    def __init__(s,name,sex,age,fat,mods,skin,eye='brown',brow='eyebrow001',lash='eyelashes02',top=None):
+    def __init__(s,name,sex,age,fat,mods,skin,eye='brown',brow='eyebrow001',lash='eyelashes02',top=None,eye_at=None,kin=False):
         bpy.ops.wm.read_factory_settings(use_empty=True); s.name=name
-        b=mh.shape(sex,age,fat,.5,mods); s.b=b
+        b=mh.shape(sex,age,fat,.5,mods)
+        if eye_at: # children stand on something, so that everyone's eyes are near the same height
+            e=mh.Clo(mh.R+'/mh/eyes/high-poly/high-poly.mhclo').fit(b); b[:,1]+=eye_at/mh.S-(e[:,1].max()+e[:,1].min())/2
+        s.b=b; s.M={**mh.MORPHS,**({'kin':None} if kin else {})}
         keep=[(vi,ti) for g,vi,ti in mh.BASE_F if g=='body']
         B=mh.m(b); ymax=B[[i for v,_ in keep for i in v]][:,1].max(); s.top=ymax
         cut=ymax-.62
@@ -61,13 +64,13 @@ class Person:
         used=sorted({i for v,_ in keep for i in v}); ix={k:i for i,k in enumerate(used)}
         F=[[ix[i] for i in v] for v,_ in keep]; UVf=[mh.BASE_UV[t] for _,ts in keep for t in ts]
         s.V,s.F,s.UV=subsurf(B[used],F,UVf)
-        s.keys={k:subsurf(mh.m(mh.morph(b,k))[used],F,UVf)[0] for k in mh.MORPHS}
+        s.keys={k:subsurf(mh.m(mh.morph(b,k))[used],F,UVf)[0] for k in s.M}
         s.bvh=BVHTree.FromPolygons([Vector(p) for p in Y(s.V)],s.F)
         s.skin=skin; s.eye=eye
         A=mh.R+'/mh/'
         o=mesh('skin',s.V,s.F,s.UV,mat('skin')); add_keys(o,s.V,s.keys)
         for n,p,m in (('lashes',f'eyelashes/{lash}/{lash}.mhclo','lashes'),('brows',f'eyebrows/{brow}/{brow}.mhclo','brows')):
-            c=mh.Clo(A+p); v=mh.m(c.fit(b)); o=mesh(n,v,[f for _,f,_ in c.F],[c.UV[t] for _,_,ts in c.F for t in ts],mat(m)); add_keys(o,v,{k:mh.m(c.fit(mh.morph(b,k))) for k in mh.MORPHS})
+            c=mh.Clo(A+p); v=mh.m(c.fit(b)); o=mesh(n,v,[f for _,f,_ in c.F],[c.UV[t] for _,_,ts in c.F for t in ts],mat(m)); add_keys(o,v,{k:mh.m(c.fit(mh.morph(b,k))) for k in s.M})
         c=mh.Clo(A+'eyes/high-poly/high-poly.mhclo'); v=mh.m(c.fit(b)); s.eyes=[]
         for n,sg in (('eyeL',1),('eyeR',-1)):
             fs=[(f,t) for _,f,t in c.F if v[f][:,0].mean()*sg>0 and not (c.UV[t][:,0].min()>.85 and c.UV[t][:,1].max()<.15)]; u=sorted({i for f,_ in fs for i in f}); q={k:i for i,k in enumerate(u)}
@@ -125,20 +128,20 @@ class Person:
                 u=i/(w-1); amp=.0040*u**.8; wob=np.sin(t/wl*2*math.pi+p0+.5*np.sin(t*23+L)); wob2=np.cos(t/wl*2*math.pi+p0+.5*np.sin(t*23+L))
                 Q[i]=E+out*((.002+L*.0052)*fade+amp*wob*fade)[:,None]+fw*(-.012-L*.0045+u*.021)[None] if False else E+out*((.001+L*.0040)*fade+amp*wob*fade)[:,None]+fw*(-.013-L*.0046+u*.021)+Tn*(amp*.7*wob2*fade)[:,None]
             G=grid(w,K); mesh('frill',Q.reshape(-1,3),G,guv(G,w,K,14,.4),mat(mat_))
-    def mantle(s,mat_='mantle',open_=.05,drop=.55,out=.05,seed=5,collar=None):
+    def mantle(s,mat_='mantle',gape=.42,size=1,neck=.19,drop=.55,out=.05,seed=5,collar=None):
         """cloak lying on the shoulders, open at the front"""
-        rng=np.random.default_rng(seed); ph=rng.uniform(0,6.28,5); yn=s.ec[1]-.19; n,m=46,150; V=np.zeros((n,m,3))
+        rng=np.random.default_rng(seed); ph=rng.uniform(0,6.28,5); yn=s.ec[1]-neck; n,m=46,150; V=np.zeros((n,m,3))
         nz=s.hc[2]-.035
         for i in range(n):
             u=i/(n-1)
             for j in range(m):
-                a=.42+(2*math.pi-.84)*j/(m-1); sd=abs(math.sin(a)); fr=math.cos(a)
-                rr=.085+.125*ss(0,.42,u)*(.55+.45*sd)+.03*u; y=yn-.012*0-.055*ss(0,.42,u)*(1 if sd>.3 else 1.2)-drop*ss(.28,1,u)*u
+                a=gape+(2*math.pi-2*gape)*j/(m-1); sd=abs(math.sin(a)); fr=math.cos(a)
+                rr=(.085+.125*ss(0,.42,u)*(.55+.45*sd)+.03*u)*size; y=yn-.012*0-.055*ss(0,.42,u)*(1 if sd>.3 else 1.2)-drop*ss(.28,1,u)*u
                 f=ss(.22,.75,u)*(.020*math.sin(a*8+ph[0])+.012*math.sin(a*17+ph[1]+u*2)+.006*math.sin(a*31+ph[2]))
                 V[i,j]=(math.sin(a)*(rr*(1+.35*sd*ss(.1,.5,u))+f),y+.02*(1-u)*(-fr),nz+math.cos(a)*(rr*(.62 if fr>0 else .72)+f))
         P=push(V.reshape(-1,3),s.bvh,.016,2); P=P.reshape(n,m,3)
         for _ in range(3): P[1:-1,1:-1]=(P[1:-1,1:-1]*2+P[:-2,1:-1]+P[2:,1:-1]+P[1:-1,:-2]+P[1:-1,2:])/6
-        P=push(P.reshape(-1,3),s.bvh,.014,1); F=grid(n,m); mesh(mat_,P,F,guv(F,n,m,7,4),mat(mat_)); P=P.reshape(n,m,3)
+        P=push(P.reshape(-1,3),s.bvh,.014 if size==1 else .022,1 if size==1 else 3); F=grid(n,m); mesh(mat_,P,F,guv(F,n,m,7,4),mat(mat_)); P=P.reshape(n,m,3)
         if collar:
             nr=np.cross(np.gradient(P,axis=0),np.gradient(P,axis=1)); nr/=np.linalg.norm(nr,axis=2)[:,:,None]+1e-9
             if nr[20,75][2]*(P[20,75][2]-s.hc[2])<0: nr=-nr
@@ -185,8 +188,8 @@ class Person:
             u=i/(n-1); k=math.cos(min(1,max(0,(u-.35)/.65))*math.pi/2)**.45 if u>.35 else 1
             for j in range(m): a=2*math.pi*j/m; V[i,j]=c+((s.hx+.007)*k*math.sin(a),(hair+h)*u*(.86+.03*math.sin(a*7))+.012*math.cos(a)*(1-u),(s.hz+.006)*k*math.cos(a))
         f=grid(n,m,True); mesh(mat_,V.reshape(-1,3),f,[((k%m)/m*4,(k//m)/n) for q in f for k in q],mat(mat_))
-    def hairdo(s,kind,below=None):
-        c=mh.Clo(f'{mh.R}/mh/hair/{kind}/{kind}.mhclo'); v=mh.m(c.fit(s.b)); fs=[(f,t) for _,f,t in c.F if (below is None or max(v[k][1] for k in f)<below) and not (max(v[k][2] for k in f)>s.ec[2]-.045)]
+    def hairdo(s,kind,below=None,front=-.045):
+        c=mh.Clo(f'{mh.R}/mh/hair/{kind}/{kind}.mhclo'); v=mh.m(c.fit(s.b)); fs=[(f,t) for _,f,t in c.F if (below is None or max(v[k][1] for k in f)<below) and not (max(v[k][2] for k in f)>s.ec[2]+front)]
         u=sorted({k for f,_ in fs for k in f}); q={k:i for i,k in enumerate(u)}; mesh('strands',v[u],[[q[k] for k in f] for f,_ in fs],[c.UV[x] for _,t in fs for x in t],mat('strands'))
     def collar(s,mat_='gown',h=.045,y=None,r=.004,gold=True):
         y=y or s.ec[1]-.155; n,m=12,90; V=np.zeros((n,m,3)); c=s.hc[2]-.035
@@ -204,10 +207,10 @@ class Person:
         for t in np.linspace(-1,1,60):
             x=t*wide; y=s.ec[1]-.185-low*(1-abs(t)**1.6); h=s.bvh.ray_cast(Vector((x,-.6,y)),Vector((0,1,0))); P.append((x,y,(-h[0].y if h[0] else .1)+.028))
         s.beads(np.array(P),.0052,.0125,mat_)
-    def buttons(s,mat_='gold',n=9,dy=.03):
+    def buttons(s,mat_='gold',n=9,dy=.03,y0=.185):
         P=[]
         for i in range(n):
-            y=s.ec[1]-.185-i*dy; h=s.bvh.ray_cast(Vector((0,-.6,y)),Vector((0,1,0))); 
+            y=s.ec[1]-y0-i*dy; h=s.bvh.ray_cast(Vector((0,-.6,y)),Vector((0,1,0))); 
             if h[0]: P.append((0,y,-h[0].y+.011))
         P=np.array(P); bm=bmesh.new()
         for p in P: g=bmesh.ops.create_uvsphere(bm,u_segments=12,v_segments=8,radius=.0055); bmesh.ops.translate(bm,verts=g['verts'],vec=(p[0],-p[2],p[1]))

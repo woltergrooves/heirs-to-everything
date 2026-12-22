@@ -4,7 +4,7 @@ import { texture, uv, vec3, float, color, mix, mx_noise_float, positionWorld, po
 import { human, woven } from '../kits/human.js'
 import { bag } from '../engine/assets.js'
 import { Q } from '../engine/device.js'
-import { PEOPLE } from '../content/index.js'
+import { faceOf } from '../content/faces.js'
 export async function createChamber(renderer) {
   const use = bag()
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#050403')
@@ -42,14 +42,14 @@ export async function createChamber(renderer) {
     frame() { const portrait = w / h < 1; const y = who ? who.eyeY : .69; camera.fov = portrait ? 27 : 22; const d = portrait ? 1.62 : 1.5; const side = w >= 640 && w / h > 1.15 ? -.215 * 2 * d * Math.tan(camera.fov * Math.PI / 360) * w / h : 0; camera.position.set(side * .92, y + .02, d); camera.userData.ox = 0; api.aim = new THREE.Vector3(side, y - (portrait ? .17 : .07), 0) },
     resize(a, b) { w = a; h = b; api.frame() },
     // brings a person in, unseen. Only the last few stay; the others leave the memory.
-    async prepare({ id }) {
-      let c = cast.get(id); if (c) { cast.delete(id); cast.set(id, c) } else { c = { p: human(PEOPLE[id]) }; cast.set(id, c); try { c.h = await c.p } catch (e) { cast.delete(id); throw e } c.h.root.visible = false; scene.add(c.h.root) } await c.p
+    async prepare(a) {
+      const face = a.face || faceOf(null, a.id), id = face.key; let c = cast.get(id); if (c) { cast.delete(id); cast.set(id, c) } else { c = { p: human(face) }; cast.set(id, c); try { c.h = await c.p } catch (e) { cast.delete(id); throw e } c.h.root.visible = false; scene.add(c.h.root) } await c.p
       for (const [k, o] of cast) { if (cast.size <= Q.people) break; if (k === id || k === shown || !o.h) continue; cast.delete(k); api.warmed?.delete(k); scene.remove(o.h.root); o.h.dispose() }
     },
-    warmKey: a => a.id,
+    warmKey: a => (a.face || faceOf(null, a.id)).key,
     // materials are prepared for what is visible, so show the newcomer for just that moment
-    warmWith({ id }, warm) { const was = [...cast.values()].map(c => [c.h, c.h?.root.visible]); for (const [k, c] of cast) if (c.h) c.h.root.visible = k === id; const job = warm(); for (const [x, v] of was) if (x) x.root.visible = v; return job },
-    enter({ id, mood = 'calm' }) { shown = id; for (const [k, c] of cast) if (c.h) c.h.root.visible = k === id; who = api.who = cast.get(id).h; who.look(0, 0); who.mood(mood); api.frame() },
+    warmWith(a, warm) { const id = api.warmKey(a), was = [...cast.values()].map(c => [c.h, c.h?.root.visible]); for (const [k, c] of cast) if (c.h) c.h.root.visible = k === id; const job = warm(); for (const [x, v] of was) if (x) x.root.visible = v; return job },
+    enter(a) { const id = shown = api.warmKey(a), mood = a.mood || 'calm'; for (const [k, c] of cast) if (c.h) c.h.root.visible = k === id; who = api.who = cast.get(id).h; who.look(0, 0); who.mood(mood); api.frame() },
     update(dt, t) { const f = 1 + Math.sin(t * 9.1) * .03 + Math.sin(t * 23.7) * .025 + Math.sin(t * 5.3) * .03; key.intensity = 5.2 * f; back.intensity = 2.2 * (2 - f); who?.update(dt); camera.position.x += (Math.sin(t * .21) * .012 - (camera.userData.ox || 0)); camera.userData.ox = Math.sin(t * .21) * .012; camera.lookAt(api.aim); for (const m of flames) m.quaternion.copy(camera.quaternion) }
   }
   return api

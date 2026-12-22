@@ -1,10 +1,10 @@
 <!doctype html><meta name=viewport content="width=device-width"><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id=c></canvas>
-<!-- Look at one place without the game: lab.html?p=map | chamber&who=john&mood=angry | bruges&v=x,z,yaw,pitch  (add &gl for WebGL2) -->
+<!-- Look at one place without the game: lab.html?p=map | chamber&who=john&mood=angry | chamber&model=maiden&hair=2&kin=1 | bruges&v=x,z,yaw,pitch  (add &gl for WebGL2) -->
 <script type=module>
 import { Stage } from './src/engine/stage.js'
 import { buildPlace, PLACES } from './src/content/index.js'
 const q = new URLSearchParams(location.search), id = q.get('p') || 'bruges', s = await Stage.create(document.getElementById('c')); window.stage = s
-let p, arg; if (id === 'chamber') { p = await (await import('./src/world/chamber.js')).createChamber(s.r); arg = { id: q.get('who') || 'margaret', mood: q.get('mood') || 'calm' } }
+let p, arg; if (id === 'chamber') { p = await (await import('./src/world/chamber.js')).createChamber(s.r); arg = { id: q.get('who') || 'margaret', mood: q.get('mood') || 'calm' }; if (q.has('model')) arg.face = (await import('./src/content/faces.js')).plain(q.get('model'), +(q.get('hair') || 1), +(q.get('kin') || 0)) }
 else if (id === 'map') { p = await (await import('./src/world/map.js')).createMap(); window.map = p }
 else { p = await buildPlace(id, { canvas: () => s.canvas, renderer: s.r }); arg = { trade: +(q.get('trade') || .8) } }
 s.add(id, p); if (q.has('empty')) p.enter = () => p.frame(); else if (arg?.id) await p.prepare(arg); await s.warm(p); await s.show(id, arg)

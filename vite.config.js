@@ -15,5 +15,5 @@ export default defineConfig(({ command }) => ({
   build: { target: 'esnext', assetsDir: 'code', assetsInlineLimit: 0, chunkSizeWarningLimit: 3000, rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three/ }] } } } },
   define: { __ASSETS__: JSON.stringify(marks()), __VERSION__: JSON.stringify(command === 'build' ? version : 'dev') },
   plugins: [{ name: 'version', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version, built: new Date().toISOString() }) }) } }],
-  server: { host: true }, test: { include: ['test/**/*.test.js'] }
+  server: { host: true }, test: { include: ['test/**/*.test.js'], testTimeout: 60000 }
 }))

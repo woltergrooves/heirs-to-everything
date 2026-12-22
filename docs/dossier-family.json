@@ -1,0 +1,252 @@
+{
+ "secondReader": "22 Dec 2026: a fresh reader checked eleven claims. None was contradicted. Changed after that: how long Margaret outlived her husband was cut, and the birthday of Philip the Good now shows both dates.",
+ "about": "The family of Philip and Margaret, for the step Blood. Start date of the game: February 1384. In the game this is src/content/facts/15-family.js.",
+ "claims": [
+  {
+   "id": "john-birth",
+   "claim": "John was born at Dijon on 28 May 1371, the eldest son.",
+   "label": "documented",
+   "validOn": "1371-05",
+   "sources": [
+    {
+     "title": "Medieval Lands, dukes of Burgundy (Foundation for Medieval Genealogy)",
+     "url": "https://fmg.ac/Projects/MedLands/BURGUNDY.htm"
+    },
+    {
+     "title": "Le Vieil Hesdin, Philippe le Hardi",
+     "url": "http://www.levieilhesdin.org/philippe-le-hardi-1342-1404.html"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "charles",
+   "claim": "Charles was born in March 1372 and died on 13 July 1373.",
+   "label": "documented",
+   "validOn": "1372/1373",
+   "sources": [
+    {
+     "title": "Medieval Lands, dukes of Burgundy (Foundation for Medieval Genealogy)",
+     "url": "https://fmg.ac/Projects/MedLands/BURGUNDY.htm"
+    },
+    {
+     "title": "Le Vieil Hesdin, Philippe le Hardi",
+     "url": "http://www.levieilhesdin.org/philippe-le-hardi-1342-1404.html"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "margaret-younger",
+   "claim": "Margaret was born in October 1374, married William of Bavaria at Cambrai on 12 April 1385 and died in March 1441.",
+   "label": "documented",
+   "validOn": "1374/1441",
+   "sources": [
+    {
+     "title": "Medieval Lands, dukes of Burgundy (Foundation for Medieval Genealogy)",
+     "url": "https://fmg.ac/Projects/MedLands/BURGUNDY.htm"
+    },
+    {
+     "title": "Le Vieil Hesdin, Philippe le Hardi",
+     "url": "http://www.levieilhesdin.org/philippe-le-hardi-1342-1404.html"
+    }
+   ],
+   "note": "Her death date is only in the first source."
+  },
+  {
+   "id": "louis",
+   "claim": "Louis was born in May 1377 and died on 10 January 1378.",
+   "label": "documented",
+   "validOn": "1377/1378",
+   "sources": [
+    {
+     "title": "Medieval Lands, dukes of Burgundy (Foundation for Medieval Genealogy)",
+     "url": "https://fmg.ac/Projects/MedLands/BURGUNDY.htm"
+    }
+   ],
+   "note": "One source; the second one leaves him out."
+  },
+  {
+   "id": "catherine",
+   "claim": "Catherine was born in 1378 and married Leopold IV of Austria in 1393.",
+   "label": "disputed",
+   "validOn": "1378/1393",
+   "sources": [
+    {
+     "title": "Medieval Lands, dukes of Burgundy (Foundation for Medieval Genealogy)",
+     "url": "https://fmg.ac/Projects/MedLands/BURGUNDY.htm"
+    },
+    {
+     "title": "Le Vieil Hesdin, Philippe le Hardi",
+     "url": "http://www.levieilhesdin.org/philippe-le-hardi-1342-1404.html"
+    }
+   ],
+   "note": "April or October 1378. The first source also gives a ceremony at Dijon in May 1392."
+  },
+  {
+   "id": "bonne",
+   "claim": "Bonne was born in 1379, was betrothed to John of Bourbon and died at Arras on 10 September 1399, unmarried.",
+   "label": "documented",
+   "validOn": "1379/1399",
+   "sources": [
+    {
+     "title": "Medieval Lands, dukes of Burgundy (Foundation for Medieval Genealogy)",
+     "url": "https://fmg.ac/Projects/MedLands/BURGUNDY.htm"
+    },
+    {
+     "title": "Le Vieil Hesdin, Philippe le Hardi",
+     "url": "http://www.levieilhesdin.org/philippe-le-hardi-1342-1404.html"
+    }
+   ],
+   "note": "The betrothal is only in the first source. That she never married is our reading: only a betrothal is listed."
+  },
+  {
+   "id": "anthony",
+   "claim": "Anthony was born in August 1384, married Joan of Saint-Pol in 1402 and was killed at Agincourt on 25 October 1415.",
+   "label": "documented",
+   "validOn": "1384/1415",
+   "sources": [
+    {
+     "title": "Medieval Lands, dukes of Burgundy (Foundation for Medieval Genealogy)",
+     "url": "https://fmg.ac/Projects/MedLands/BURGUNDY.htm"
+    },
+    {
+     "title": "Le Vieil Hesdin, Philippe le Hardi",
+     "url": "http://www.levieilhesdin.org/philippe-le-hardi-1342-1404.html"
+    },
+    {
+     "title": "Biographie nationale de Belgique, Antoine de Bourgogne",
+     "url": "https://fr.wikisource.org/wiki/Biographie_nationale_de_Belgique/Tome_1/ANTOINE_DE_BOURGOGNE"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "mary",
+   "claim": "Mary was born in September 1386 and married Amadeus VIII of Savoy, in person at Arras in May 1401.",
+   "label": "disputed",
+   "validOn": "1386/1401",
+   "sources": [
+    {
+     "title": "Medieval Lands, dukes of Burgundy (Foundation for Medieval Genealogy)",
+     "url": "https://fmg.ac/Projects/MedLands/BURGUNDY.htm"
+    },
+    {
+     "title": "Le Vieil Hesdin, Philippe le Hardi",
+     "url": "http://www.levieilhesdin.org/philippe-le-hardi-1342-1404.html"
+    }
+   ],
+   "note": "The second source gives August 1380 as her birth. The marriage contract is dated November 1386."
+  },
+  {
+   "id": "philip-nevers",
+   "claim": "Philip was born at Villaines-en-Duesmois in October 1389, got Nevers and Rethel after 1404 and was killed at Agincourt.",
+   "label": "documented",
+   "validOn": "1389/1415",
+   "sources": [
+    {
+     "title": "Medieval Lands, dukes of Burgundy (Foundation for Medieval Genealogy)",
+     "url": "https://fmg.ac/Projects/MedLands/BURGUNDY.htm"
+    },
+    {
+     "title": "Le Vieil Hesdin, Philippe le Hardi",
+     "url": "http://www.levieilhesdin.org/philippe-le-hardi-1342-1404.html"
+    },
+    {
+     "title": "SUNY Oneonta, Burgundian expansion",
+     "url": "https://employees.oneonta.edu/farberas/arth/arth214_folder/burgundian_expansion.html"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "philip-good",
+   "claim": "Philip, John's only son, was born at Dijon in the summer of 1396.",
+   "label": "disputed",
+   "validOn": "1396",
+   "sources": [
+    {
+     "title": "Medieval Lands, dukes of Burgundy (Foundation for Medieval Genealogy)",
+     "url": "https://fmg.ac/Projects/MedLands/BURGUNDY.htm"
+    }
+   ],
+   "note": "The source contradicts itself: 30 June under his father, 31 July in his own entry."
+  },
+  {
+   "id": "john-daughters",
+   "claim": "John and Margaret of Bavaria had seven daughters and one son.",
+   "label": "documented",
+   "validOn": "1390/1407",
+   "sources": [
+    {
+     "title": "Medieval Lands, dukes of Burgundy (Foundation for Medieval Genealogy)",
+     "url": "https://fmg.ac/Projects/MedLands/BURGUNDY.htm"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "partition",
+   "claim": "John was to have Burgundy and Flanders in every plan; Anthony became duke of Brabant and Philip count of Nevers and Rethel.",
+   "label": "documented",
+   "validOn": "1401/1406",
+   "sources": [
+    {
+     "title": "SUNY Oneonta, Burgundian expansion",
+     "url": "https://employees.oneonta.edu/farberas/arth/arth214_folder/burgundian_expansion.html"
+    },
+    {
+     "title": "Biographie nationale de Belgique, Antoine de Bourgogne",
+     "url": "https://fr.wikisource.org/wiki/Biographie_nationale_de_Belgique/Tome_1/ANTOINE_DE_BOURGOGNE"
+    },
+    {
+     "title": "Le Vieil Hesdin, Philippe le Hardi",
+     "url": "http://www.levieilhesdin.org/philippe-le-hardi-1342-1404.html"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "estates",
+   "claim": "The Estates of Brabant refused to join the Burgundian lands and accepted Anthony in 1401, in return for Limburg and Antwerp.",
+   "label": "documented",
+   "validOn": "1401",
+   "sources": [
+    {
+     "title": "SUNY Oneonta, Burgundian expansion",
+     "url": "https://employees.oneonta.edu/farberas/arth/arth214_folder/burgundian_expansion.html"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "upbringing",
+   "claim": "Who raises a child, all skills, all character traits, and all children beyond the real ones.",
+   "label": "invented",
+   "validOn": "1384/1420",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "id": "cut-nieppe",
+   "claim": "CUT: Baudouin de la Nieppe taught John Flemish.",
+   "label": "disputed",
+   "validOn": "c. 1380",
+   "sources": [
+    {
+     "title": "Revue du Nord 2009/1 (only seen in search results)",
+     "url": "https://cairn.info/revue-du-nord-2009-1-page-9.htm"
+    }
+   ],
+   "note": "The article could not be opened, so it is not in the game."
+  },
+  {
+   "id": "spouse-ages",
+   "claim": "The years of birth of Margaret and William of Bavaria, Leopold, Amadeus, Joan of Saint-Pol, Isabelle of Coucy and Michelle of France.",
+   "label": "disputed",
+   "validOn": "1363/1395",
+   "sources": [],
+   "note": "Not looked up one by one. The game shows their ages as 'about'."
+  }
+ ]
+}

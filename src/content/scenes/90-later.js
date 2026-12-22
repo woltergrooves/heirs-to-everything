@@ -18,7 +18,7 @@ export default [
       { l: 'Let them take all the time they need.', h: 'gold- authority+', do: (s, r, f) => { f({ gold: -9, authority: 10 }); return 'You are shown one page. The sky has a colour in it that you had seen a hundred times and never noticed.' } },
       { l: 'Fewer donkeys.', h: 'gold+', do: (s, r, f) => { f({ gold: 3, authority: -1 }); return 'They finish early. The donkeys look at you out of the page in a way that you find hard to bear.' } }] },
   { id: 'pretender', who: 'steward', label: I, once: 1, w: 7, when: s => s.reign > 1,
-    t: s => `There is a man in Besançon who says he is your ${s.ruler === 'philip' ? 'brother' : 'half-brother'}, my lord. He has the nose. He also has a very affecting story about a mill. People are bringing him eggs.`,
+    t: s => `There is a man in Besançon who says he is your half-brother, my lord. He has the nose. He also has a very affecting story about a mill. People are bringing him eggs.`,
     c: [
       { l: 'Bring him here. I want to see the nose.', h: 'risk', do: (s, r, f) => { const ok = r.chance(.6); f(ok ? { authority: 7, unrest: { comte: -10 } } : { authority: -8, rival: 6 }); return ok ? 'He is a very good liar and quite a good falconer. You keep him for the falcons.' : 'He weeps, he kneels, and he calls you brother in front of everyone. Your own aunt says, rather loudly, that it is a remarkable nose.' } },
       { l: 'Ignore him. Eggs do not make a duke.', h: 'calm-', do: (s, r, f) => { f({ unrest: { comte: 9, burgundy: 4 } }); return 'By winter he has moved on to chickens.' } }] },

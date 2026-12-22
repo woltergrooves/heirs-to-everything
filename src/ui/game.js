@@ -3,6 +3,7 @@ import * as L from '../rules/saves.js'
 import { audio } from './audio.js'
 import { el, labels, esc, X } from './dom.js'
 import { note } from '../engine/report.js'
+import { faceOf } from '../content/faces.js'
 import { comeBack } from '../engine/device.js'
 
 // until the 3D map is there, remember what it should show
@@ -19,7 +20,7 @@ export class Game {
   async call(a, ...r) { try { await this[a]?.(...r) } catch (e) { note('screen ' + a, e); if (this.stage?.dead) return; try { if (this.s) await this.toMap(() => this.say(['Something went wrong there. Your run is safe.'])); else this.title() } catch (e2) { note('screen again', e2); this.title() } } }
   mapReady(map) { const todo = this.map.todo || []; this.map = map; for (const [k, a] of todo) map[k](...a) }
   atMap() { return !!this.stage?.now && this.stage.now === this.map }
-  start({ straight, message } = {}) { this.map.season('summer'); this.map.snapSeason(); this.map.focus('ghent', 24, true); this.title(); if (straight && this.saved) this.call('resume').then(() => message && this.say([message], 7000)); else if (message) this.say([message], 7000); this.director.ahead([['chamber', { id: this.saved?.council.find(c => c.pick === null)?.who || 'margaret' }]]) }
+  start({ straight, message } = {}) { this.map.season('summer'); this.map.snapSeason(); this.map.focus('ghent', 24, true); this.title(); if (straight && this.saved) this.call('resume').then(() => message && this.say([message], 7000)); else if (message) this.say([message], 7000); this.director.ahead([['chamber', (id => ({ id, face: faceOf(this.saved, id) }))(this.saved?.council.find(c => c.pick === null)?.who || 'margaret')]]) }
   save() { if (this.s && !this.s.over) L.saveRun(this.s) }
   update() { this.save(); comeBack() }
   isNewer() { this.newer = true; if (this.busy) return; if (this.screen === 'title' && !el.querySelector('.page')) this.title(); else if (this.screen === 'map' && !el.querySelector('.page,.sheet')) this.hud() }

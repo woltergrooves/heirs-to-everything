@@ -1,13 +1,33 @@
-// Short lists: characters, heirlooms, mottos, omens and the houses your rival can come from.
+// Short lists: characters, skills, heirlooms, mottos, omens and the houses your rival can come from.
+// k: where a trait comes from. born: at birth, often from a parent. raised: from whoever brought you up. life: from what happened to you.
 export const TRAITS = {
-  proud: { n: 'Proud', d: 'authority grows by itself' },
-  patient: { n: 'Patient', d: 'people calm down sooner' },
-  reckless: { n: 'Reckless', d: 'fights better than he should' },
-  shrewd: { n: 'Shrewd', d: 'finds a little extra gold' },
-  pious: { n: 'Pious', d: 'granted rights calm people more' },
-  generous: { n: 'Generous', d: 'the family forgives sooner' },
-  suspicious: { n: 'Suspicious', d: 'the rival grows more slowly' },
-  charming: { n: 'Charming', d: 'gifts impress more' }
+  proud: { k: 'born', n: 'Proud', d: 'authority grows by itself' },
+  patient: { k: 'born', n: 'Patient', d: 'people calm down sooner' },
+  reckless: { k: 'born', n: 'Reckless', d: 'fights better than anyone expects' },
+  shrewd: { k: 'born', n: 'Shrewd', d: 'finds a little extra gold' },
+  charming: { k: 'born', n: 'Charming', d: 'gifts impress more' },
+  hardy: { k: 'born', n: 'Hardy', d: 'seldom ill' },
+  sickly: { k: 'born', n: 'Sickly', d: 'ill more often, and sooner' },
+  pious: { k: 'raised', n: 'Pious', d: 'granted rights calm people more' },
+  generous: { k: 'raised', n: 'Generous', d: 'the family forgives sooner' },
+  suspicious: { k: 'raised', n: 'Suspicious', d: 'the rival grows more slowly' },
+  learned: { k: 'raised', n: 'Learned', d: 'holding court brings more authority' },
+  stern: { k: 'raised', n: 'Stern', d: 'angry lands cool faster, the family more slowly' },
+  dutiful: { k: 'raised', n: 'Dutiful', d: 'people swear loyalty sooner after a death' },
+  worldly: { k: 'raised', n: 'Worldly', d: 'France warms to you every turn' },
+  unflinching: { k: 'life', n: 'Unflinching', d: 'has seen worse, and fights that way' },
+  tested: { k: 'life', n: 'Tested', d: 'knows what a battle is' },
+  bitter: { k: 'life', n: 'Bitter', d: 'was passed over. Rules hard, and makes enemies' },
+  mourning: { k: 'life', n: 'Mourning', d: 'lost a child. People are gentler with you, and orders come later' },
+  humbled: { k: 'life', n: 'Humbled', d: 'came back from a sickbed, and listens better' },
+  vengeful: { k: 'life', n: 'Vengeful', d: 'took over from a murdered parent. Fights harder, rests less' }
+}
+// 0 to 10. d: what it does for a ruler
+export const SKILLS = {
+  rule: { n: 'Rule', d: 'gold, and quiet lands', good: 'orderly', bad: 'hopeless with accounts' },
+  war: { n: 'War', d: 'battles', good: 'at home on a horse', bad: 'no soldier' },
+  words: { n: 'Words', d: 'authority, gifts and towns', good: 'good with words', bad: 'short of words' },
+  guile: { n: 'Guile', d: 'your rival, and spies', good: 'hard to fool', bad: 'easily fooled' }
 }
 export const HEIRLOOMS = {
   sword: { n: 'The Poitiers sword', d: 'Your armies fight harder.' }, ledger: { n: 'Margaret\'s ledger', d: 'More gold every turn.' }, letter: { n: 'A sealed letter', d: 'Your rival thinks twice. He gains strength more slowly.' },

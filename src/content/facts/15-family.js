@@ -1,0 +1,14 @@
+// The family of Philip and Margaret: the dossier. t title, label how sure we are, src keys in sources.js, x the text in our own words.
+import { D, X, I } from '../words.js'
+export default {
+  daughter: { t: 'Margaret, the eldest daughter', label: D, src: ['mdl', 'hes'], x: 'Born in October 1374. At ten she was married at Cambrai to William of Bavaria, heir to Holland, Zeeland and Hainaut. She died in 1441. "The Younger" is our name for her, to keep her apart from her mother.' },
+  catherine: { t: 'Catherine', label: X, src: ['mdl', 'hes'], x: 'Born in 1378; one list says April, another October. She married Duke Leopold of Austria. The usual date is August 1393, but one genealogy has a first ceremony at Dijon in 1392.' },
+  bonne: { t: 'Bonne', label: D, src: ['mdl', 'hes'], x: 'Born in 1379 and betrothed to John of Bourbon. No wedding is recorded. She died at Arras in September 1399.' },
+  mary: { t: 'Mary', label: X, src: ['mdl', 'hes'], x: 'She married Amadeus of Savoy; they were finally wed in person at Arras in 1401. Her birth is a puzzle. One list gives September 1386, with a marriage contract two months later; another gives August 1380. We follow 1386.' },
+  philipn: { t: 'Philip, count of Nevers', label: D, src: ['mdl', 'hes', 'ont'], x: 'The youngest son, born in October 1389. When his father was dead his brothers made over Nevers and Rethel to him. He was killed at Agincourt in 1415, on the same day as Anthony. In the game he is called Philip of Nevers from birth, to tell the Philips apart.' },
+  lost: { t: 'The sons who died small', label: D, src: ['mdl'], x: 'Charles, born in March 1372, lived sixteen months. Louis, born in May 1377, lived eight. In 1384 John was the only son his parents had left; Anthony was born that August.' },
+  grandson: { t: 'John\'s children', label: X, src: ['mdl'], x: 'John and Margaret of Bavaria had seven daughters and one son, Philip, born at Dijon in the summer of 1396. The same genealogy gives 30 June in one place and 31 July in another. History calls him Philip the Good.' },
+  partition: { t: 'How the lands were divided', label: D, src: ['ont', 'tlc', 'bnb'], x: 'In every plan Philip made, John was to have both Burgundy and Flanders. After 1404 John held the duchy and the county of Burgundy, Flanders and Artois. Anthony got Brabant, and the youngest, Philip, got Nevers and Rethel.' },
+  estates: { t: 'The Estates of Brabant', label: D, src: ['ont'], x: 'In Brabant a deal between princes was not enough: the Estates had to be asked. They refused to become part of Burgundy. In 1401 they accepted Anthony as the next duke, on condition that Limburg and Antwerp came back to Brabant.' },
+  upbringing: { t: 'Who raised whom', label: I, src: [], x: 'In our sources we found little about who brought these children up, so that is left to you. What they learn from it, and their skills, are ours.' }
+}

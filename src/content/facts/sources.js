@@ -1,5 +1,9 @@
 // Where we looked things up: a short key, then title and address. Facts point here with src: [...].
 export default {
+  mdl: ['Foundation for Medieval Genealogy, Medieval Lands, dukes of Burgundy', 'https://fmg.ac/Projects/MedLands/BURGUNDY.htm'],
+  hes: ['Le Vieil Hesdin, Philippe le Hardi and his children', 'https://www.levieilhesdin.org/philippe-le-hardi-1342-1404.html'],
+  ont: ['State University of New York, Oneonta, Burgundian expansion', 'https://employees.oneonta.edu/farberas/arth/arth214_folder/burgundian_expansion.html'],
+  bnb: ['Biographie nationale de Belgique, "Antoine de Bourgogne"', 'https://fr.wikisource.org/wiki/Biographie_nationale_de_Belgique/Tome_1/ANTOINE_DE_BOURGOGNE'],
   tlc: ['The Low Countries, "To Boldly Go for Brabant"', 'https://www.the-low-countries.com/article/to-boldly-go-for-brabant/'],
   col: ['Columbia Encyclopedia, "Philip the Bold"', 'https://encyclopedia.com/people/history/french-history-biographies/philip-bold'],
   ht: ['History Today, on Philip the Bold', 'https://www.historytoday.com/node/51162'],
